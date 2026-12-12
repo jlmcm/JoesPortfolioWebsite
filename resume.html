@@ -7,7 +7,7 @@
 <meta name="description" content="Joe McMahon’s sample software engineering résumé. View it online or download the PDF.">
 <meta name="robots" content="noindex, noarchive">
 <title>Résumé · Joe McMahon</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M3 27 Q3 20 7 14L8 5Q8 1 12 4L17 8Q22 7 27 8L33 4Q36 2 36 6L37 15Q42 24 40 31Q38 40 22 40Q3 40 3 27'/%3E%3Cg fill='white'%3E%3Ccircle cx='15' cy='20' r='3.7'/%3E%3Ccircle cx='29' cy='20' r='3.7'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20aria-hidden%3D%22true%22%20fill%3D%22currentColor%22%3E%3Cpath%20d%3D%22M43.5%204.5c-2.5-2.5-7.6.8-10.7%203.9l-9%209L6%2015l-3.5%203.6L18%2025.2l-6.4%208.2-6.6-.3-2.1%202.2%206.5%203.4%203.3%206.4%202.2-2.1-.3-6.5%208.4-6.4L29.7%2046l3.7-3.5-2.7-18.2%209.1-9.1c3.1-3.2%206.3-8.1%203.7-10.7Z%22%2F%3E%3C%2Fsvg%3E">
 <style>
 
 :root{
@@ -83,17 +83,46 @@ body.enlarged .paper {width:clamp(47rem,105vw,70rem)}
   body,main,.document,body.enlarged .document {padding:0;background:white;overflow:visible}
   .paper,body.enlarged .paper {width:8.5in;height:11in;box-shadow:none;margin:0}
 }
+/* The toys stay in the margins while readers scroll between the sheets. */
+:root {--paper-width:min(51rem,81vw)}
+.toolbar,.paper {width:var(--paper-width)}
+.paper + .paper {margin-top:2rem}
+.fleet {position:fixed;z-index:1;pointer-events:none;inset:max(5.3rem,var(--header)) 0 0;--rail:calc((100% - var(--paper-width))/2)}
+.toy {position:absolute;left:var(--x);top:var(--y);width:min(var(--rail)*.7,var(--size),13vh);aspect-ratio:1;cursor:grab;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none;transform:translate(-50%,-50%);border-radius:45%}
+.toy.held {z-index:3;cursor:grabbing}
+.toy img {display:block;pointer-events:none;width:100%;height:100%;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 8px 5px rgba(12,27,71,.09))}
+.toy:nth-child(1){--x:calc(var(--rail)*.55);--y:17%;--size:6.65rem}
+.toy:nth-child(2){--x:calc(100% - var(--rail)*.47);--y:21%;--size:5.75rem}
+.toy:nth-child(3){--x:calc(var(--rail)*.39);--y:49%;--size:5.25rem}
+.toy:nth-child(4){--x:calc(100% - var(--rail)*.6);--y:52%;--size:6.6rem}
+.toy:nth-child(5){--x:calc(var(--rail)*.62);--y:81%;--size:4.8rem}
+.toy:nth-child(6){--x:calc(100% - var(--rail)*.38);--y:84%;--size:5.4rem}
+body.enlarged .fleet {display:none}
+.document {scrollbar-color:#c5c7cd transparent}
+@media(max-width:760px){
+  :root {--paper-width:calc(100% - 1.55rem)}
+  .toolbar {width:calc(100% - 2 * var(--edge));margin-bottom:.3rem}
+  .fleet {position:static;display:grid;grid-template-columns:repeat(6,1fr);margin:0 auto .65rem;width:95%;max-width:35rem;align-items:center;justify-items:center}
+  .fleet .toy {position:relative;inset:auto;transform:none;width:clamp(42px,15.2vw,76px);aspect-ratio:1}
+  .fleet .toy:nth-child(2),.fleet .toy:nth-child(5){width:clamp(38px,12.2vw,55px)}
+  .fleet .toy:nth-child(4),.fleet .toy:nth-child(6){margin-top:.65rem}
+  .fleet .toy:nth-child(3),.fleet .toy:nth-child(5){margin-bottom:.45rem}
+  .paper + .paper {margin-top:1.15rem}
+  body.enlarged .toolbar {margin-bottom:1rem}
+}
+@media print{
+  .fleet {display:none!important}
+  .document {padding:0;overflow:visible}
+  .paper,.paper + .paper, body.enlarged .paper {margin:0;width:8.5in;height:11in;break-inside:avoid;box-shadow:none}
+  .paper:not(:last-child){break-after:page}
+}
+
+
 </style>
 </head>
 <body>
 <header class="mast">
-  <a class="mark" href="./" aria-label="Joe McMahon home">
-    <svg viewBox="0 0 44 44" fill="currentColor" aria-hidden="true">
-      <path d="M2.2 27.3c0-4.6 1.7-9.2 3.7-13.2L7.2 5.5C7.6 2.8 9 2 11.1 3.4l6 4a31 31 0 0 1 10.4 0l5.7-4c2-1.4 3.5-.5 3.9 2.1l1.4 9.3c1.8 4.1 3.3 8.2 3.3 12.9 0 9-7.1 12.3-19.9 12.3C9.4 40 2.2 36 2.2 27.3Z"/>
-      <g fill="#fff"><ellipse cx="14.5" cy="20.3" rx="4.4" ry="4.75"/><ellipse cx="29.6" cy="20.3" rx="4.4" ry="4.75"/></g>
-      <circle cx="15.2" cy="20.3" r="1.6"/><circle cx="28.9" cy="20.3" r="1.6"/>
-    </svg>
-  </a>
+  <a class="mark" href="./" aria-label="Joe McMahon home"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M43.5 4.5c-2.5-2.5-7.6.8-10.7 3.9l-9 9L6 15l-3.5 3.6L18 25.2l-6.4 8.2-6.6-.3-2.1 2.2 6.5 3.4 3.3 6.4 2.2-2.1-.3-6.5 8.4-6.4L29.7 46l3.7-3.5-2.7-18.2 9.1-9.1c3.1-3.2 6.3-8.1 3.7-10.7Z"/></svg></a>
   <nav aria-label="Main">
     <a href="./#about">About</a><a href="./#projects">Projects</a><a href="resume.html" aria-current="page">Résumé</a>
     <a class="github" href="https://github.com/jlmcm" aria-label="Joe on GitHub" target="_blank" rel="noopener noreferrer">
@@ -114,73 +143,208 @@ body.enlarged .paper {width:clamp(47rem,105vw,70rem)}
       </a>
     </div>
   </div>
-  <div class="document" tabindex="0" role="region" aria-label="One-page résumé">
-    <svg class="paper" xmlns="http://www.w3.org/2000/svg" role="document" aria-label="Joe McMahon, résumé" viewBox="0 0 612 792" stroke-linecap="round" font-family="Arial,Helvetica,sans-serif">
+  <div class="fleet" role="group" aria-label="Desk toys">
+    <button class="toy" type="button" aria-label="Bounce the jet plane"><img src="toys/jet.webp" width="288" height="288" alt="" draggable="false"></button>
+    <button class="toy" type="button" aria-label="Bounce the orbit"><img src="toys/orbit.webp" width="288" height="288" alt="" draggable="false"></button>
+    <button class="toy" type="button" aria-label="Bounce the astronaut"><img src="toys/astronaut.webp" width="288" height="288" alt="" draggable="false"></button>
+    <button class="toy" type="button" aria-label="Bounce the propeller plane"><img src="toys/propeller.webp" width="288" height="288" alt="" draggable="false"></button>
+    <button class="toy" type="button" aria-label="Bounce the computer"><img src="toys/terminal.webp" width="288" height="288" alt="" draggable="false"></button>
+    <button class="toy" type="button" aria-label="Bounce the rocket"><img src="toys/rocket.webp" width="288" height="288" alt="" draggable="false"></button>
+  </div>
+  <div class="document" tabindex="0" role="region" aria-label="Two-page sample résumé">
+    <svg class="paper" xmlns="http://www.w3.org/2000/svg" role="document" aria-label="Joe McMahon, résumé, page 1 of 2" viewBox="0 0 612 792" stroke-linecap="round" font-family="Arial,Helvetica,sans-serif">
 <g role="group" aria-label="Joe McMahon, software engineer">
 <text x="40" y="83" fill="#12141A" font-size="66" font-weight="700" letter-spacing="-4.2" textLength="105.318" lengthAdjust="spacingAndGlyphs">Joe</text>
 <text x="40" y="140" fill="#12141A" font-size="66" font-weight="700" letter-spacing="-4.2" textLength="279.126" lengthAdjust="spacingAndGlyphs">McMahon</text>
 <text x="44" y="176" fill="#2049E9" font-size="20" font-weight="700" letter-spacing="-0.8" textLength="162.8" lengthAdjust="spacingAndGlyphs">Software Engineer</text>
+<g role="img" aria-label="T-38">
+<path d="M357.929 161.199 L419.139 124.42" stroke="#2049E9" stroke-width="2.6055" fill="none"/>
+<path d="M371.994 158.376 L405.908 137.999" stroke="#FF5B2C" stroke-width="1.7369999999999999" fill="none"/>
+<path d="M381.086 141.655 L415 121.278" stroke="#7898CC" stroke-width="1.0615" fill="none"/>
+<path d="M396.639 135.688 L373.12 105.913 L383.543 100.776 L424.592 111.011 L442.626 103.552 L437.667 112.161 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M396.969 134.364 L375.106 106.409 L383.212 102.101 L423.435 112.832 L437.663 106.534 Z" stroke="none" stroke-width="1" fill="#2049E9"/>
+<path d="M374.444 106.243 L382.715 101.273 L391.985 103.584 L378.75 111.537 Z" stroke="none" stroke-width="1" fill="#FF5B2C"/>
+<path d="M380.738 114.845 L396.454 105.402 L401.751 106.723 L383.14 117.905 Z" stroke="none" stroke-width="1" fill="#FFFFFF"/>
+<path d="M435.679 108.853 L408.027 87.19 L418.12 83.377 L484.979 80.356 Z" stroke="none" stroke-width="1" fill="#2049E9"/>
+<path d="M408.027 87.19 L418.12 83.377 L426.726 82.71 L412.664 91.159 Z" stroke="none" stroke-width="1" fill="#FF5B2C"/>
+<path d="M435.182 108.026 L415.809 92.647 L430.205 88.5 L478.692 83.008 Z" stroke="none" stroke-width="1" fill="#D9E5FB"/>
+<path d="M387.373 139.004 L372.143 132.393 L380.912 128.25 L417.151 121.111 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M388.861 135.858 L431.54 105.711 L473.558 78.212 L484.144 69.599 L515.414 54.189 L533.778 45.406 L559.424 35.625 L568.689 32.309 L558.6 41.749 L532.962 62.783 L490.116 90.779 L471.755 105.189 L421.131 133.355 L394.825 145.784 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M395.478 131.882 L434.518 105.047 L474.055 79.039 L483.814 70.924 L515.083 55.513 L534.275 46.233 L557.439 37.943 L533.785 56.659 L451.732 109.339 L400.778 138.83 Z" stroke="none" stroke-width="1" fill="#D9E5FB"/>
+<path d="M400.111 130.224 L469.589 82.848 L485.966 70.757 L531.463 49.048 L550.325 41.092 L513.93 62.961 L398.79 135.521 Z" stroke="none" stroke-width="1" fill="#FFFFFF"/>
+<path d="M401.769 134.857 L502.349 69.919 L542.88 45.565 L530.807 57.323 L401.275 139.657 Z" stroke="none" stroke-width="1" fill="#2049E9"/>
+<path d="M401.772 140.484 L485.976 87.637 L525.183 62.954 L509.304 75.872 L444.952 116.791 Z" stroke="none" stroke-width="1" fill="#A6C4EA"/>
+<path d="M469.589 82.848 L476.696 68.446 L487.283 59.833 L494.564 58.836 L502.339 53.038 L510.777 50.22 L524.679 50.873 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M474.882 78.542 L479.345 69.106 L486.622 62.482 L492.579 61.154 L497.546 63.799 Z" stroke="none" stroke-width="1" fill="#3966BD"/>
+<path d="M500.028 62.308 L495.888 59.166 L503.333 54.693 L510.117 52.868 L519.219 53.028 Z" stroke="none" stroke-width="1" fill="#244583"/>
+<path d="M479.345 69.106 L486.622 62.482 L485.139 71.254 L479.348 74.733 Z" stroke="none" stroke-width="1" fill="#A9E8FF"/>
+<path d="M499.694 58.005 L506.808 54.856 L504.66 60.65 L500.028 62.308 Z" stroke="none" stroke-width="1" fill="#99DAFA"/>
+<path d="M539.735 44.078 L566.208 33.8" stroke="#0A1B43" stroke-width="0.772" fill="none"/>
+<path d="M543.871 41.593 L567.862 32.806 L558.103 40.922 L543.381 52.019 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M407.229 132.702 L463.472 93.278 L478.361 84.332 L480.19 96.743 L445.946 118.445 L406.405 138.826 Z" stroke="none" stroke-width="1" fill="#7898CC"/>
+<path d="M409.71 131.211 L469.76 90.627 L468.936 96.75 L417.488 131.041 Z" stroke="none" stroke-width="1" fill="#D9E5FB"/>
+<path d="M469.76 90.627 L477.534 84.829 L478.866 96.413 L470.757 97.908 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M386.876 138.176 L395.478 131.882 L401.939 142.635 L392.343 147.275 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M389.855 137.513 L394.328 144.957" stroke="#7898CC" stroke-width="1.93" fill="none"/>
+<path d="M395.979 138.336 L423.442 124.086 L404.264 155.873 L393.511 162.335 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M397.303 138.666 L417.322 128.889 L402.443 154.716 L394.999 159.189 Z" stroke="none" stroke-width="1" fill="#A6C4EA"/>
+<path d="M431.053 121.764 L476.878 93.105 L455.403 156.669 L441.838 165.945 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M434.032 121.1 L474.066 95.92 L453.582 155.511 L442.499 163.297 Z" stroke="none" stroke-width="1" fill="#2049E9"/>
+<path d="M434.859 120.603 L470.427 99.232 L453.408 142.106 L440.67 150.886 Z" stroke="none" stroke-width="1" fill="#D9E5FB"/>
+<path d="M437.34 119.112 L467.946 100.723 L447.778 136.483 L440.333 140.956 Z" stroke="none" stroke-width="1" fill="#FFFFFF"/>
+<path d="M440.507 154.361 L457.878 143.924 L454.906 155.841 L442.499 163.297 Z" stroke="none" stroke-width="1" fill="#FF5B2C"/>
+<path d="M436.68 121.761 L442.158 147.74" stroke="#7898CC" stroke-width="0.62725" fill="none"/>
+</g>
+<path d="M390 56 C390.96 61.92 392.08 63.04 398 64 C392.08 64.96 390.96 66.08 390 72 C389.04 66.08 387.92 64.96 382 64 C387.92 63.04 389.04 61.92 390 56" stroke="none" stroke-width="1" fill="#2049E9"/>
+<path d="M530 118 C531.2 125.4 532.6 126.8 540 128 C532.6 129.2 531.2 130.6 530 138 C528.8 130.6 527.4 129.2 520 128 C527.4 126.8 528.8 125.4 530 118" stroke="none" stroke-width="1" fill="#FF5B2C"/>
+<path d="M379 89.4 C379.432 92.064 379.936 92.568 382.6 93 C379.936 93.432 379.432 93.936 379 96.6 C378.568 93.936 378.064 93.432 375.4 93 C378.064 92.568 378.568 92.064 379 89.4" stroke="none" stroke-width="1" fill="#12141A"/>
+<circle cx="504" cy="141" r="2.6" fill="#2049E9"/>
+<circle cx="432" cy="42" r="2.3" fill="#FF5B2C"/>
 </g>
 <path d="M44 205 L568 205" stroke="#12141A" stroke-width="1.5" fill="none"/>
-<g role="group" aria-label="Experience">
-<text x="44" y="233" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="74.272" lengthAdjust="spacingAndGlyphs">EXPERIENCE</text>
-<text x="44" y="264" fill="#12141A" font-size="20.5" font-weight="700" letter-spacing="-0.75" textLength="227.266" lengthAdjust="spacingAndGlyphs">Application development</text>
-<text x="44" y="284" fill="#12141A" font-size="12.8" font-weight="700" letter-spacing="-0.22" textLength="157.103" lengthAdjust="spacingAndGlyphs">Web and desktop software</text>
-<text x="44" y="302" fill="#596073" font-size="11.3" font-weight="400" letter-spacing="0" textLength="92.954" lengthAdjust="spacingAndGlyphs">Software Engineer</text>
-<text x="44" y="330" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="280.118" lengthAdjust="spacingAndGlyphs">I build tools for people who need to make sense of busy</text>
-<text x="44" y="345.8" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="320.445" lengthAdjust="spacingAndGlyphs">schedules and shared information. My favorite problems involve</text>
-<text x="44" y="361.6" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="316.075" lengthAdjust="spacingAndGlyphs">figuring out what belongs on the screen and what can wait until</text>
-<text x="44" y="377.4" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="101.56" lengthAdjust="spacingAndGlyphs">someone asks for it.</text>
-<text x="44" y="414" fill="#12141A" font-size="14.2" font-weight="700" letter-spacing="-0.37" textLength="112.835" lengthAdjust="spacingAndGlyphs">Shared calendars</text>
-<text x="44" y="434" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="305.326" lengthAdjust="spacingAndGlyphs">Created a shared calendar for a group of community studios.</text>
-<text x="44" y="449.8" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="290.163" lengthAdjust="spacingAndGlyphs">Visitors could compare rooms, check open time slots, and</text>
-<text x="44" y="465.6" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="287.03" lengthAdjust="spacingAndGlyphs">reserve a space without waiting for someone to reply to a</text>
-<text x="44" y="481.4" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="49.202" lengthAdjust="spacingAndGlyphs">message.</text>
-<text x="44" y="514" fill="#12141A" font-size="14.2" font-weight="700" letter-spacing="-0.37" textLength="83.941" lengthAdjust="spacingAndGlyphs">Reading lists</text>
-<text x="44" y="534" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="316.063" lengthAdjust="spacingAndGlyphs">Built a reading list that keeps a bookmark and a short note with</text>
-<text x="44" y="549.8" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="314.179" lengthAdjust="spacingAndGlyphs">each title. Readers could return to the last passage they saved</text>
-<text x="44" y="565.6" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="93.376" lengthAdjust="spacingAndGlyphs">on another device.</text>
+<g role="group" aria-label="Profile">
+<text x="44" y="234" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="49.86" lengthAdjust="spacingAndGlyphs">PROFILE</text>
+<text x="44" y="265" fill="#39404F" font-size="12.9" font-weight="400" letter-spacing="0" textLength="293.281" lengthAdjust="spacingAndGlyphs">I build web and desktop apps for people who juggle</text>
+<text x="44" y="283.1" fill="#39404F" font-size="12.9" font-weight="400" letter-spacing="0" textLength="314.05" lengthAdjust="spacingAndGlyphs">calendars, notes, and shared files. I like working on the</text>
+<text x="44" y="301.2" fill="#39404F" font-size="12.9" font-weight="400" letter-spacing="0" textLength="278.898" lengthAdjust="spacingAndGlyphs">small decisions that make a tool easy to use, like</text>
+<text x="44" y="319.3" fill="#39404F" font-size="12.9" font-weight="400" letter-spacing="0" textLength="264.566" lengthAdjust="spacingAndGlyphs">where the cursor lands when a window opens.</text>
 </g>
-<g role="group" aria-label="Contact and links">
-<text x="399" y="233" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="55.067" lengthAdjust="spacingAndGlyphs">CONTACT</text>
-<text x="399" y="262" fill="#12141A" font-size="11.7" font-weight="700" letter-spacing="-0.15" textLength="136.847" lengthAdjust="spacingAndGlyphs">San Francisco, California</text>
+<g role="group" aria-label="Contact">
+<text x="400" y="234" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="55.067" lengthAdjust="spacingAndGlyphs">CONTACT</text>
+<text x="400" y="264" fill="#12141A" font-size="12.1" font-weight="700" letter-spacing="-0.19" textLength="140.688" lengthAdjust="spacingAndGlyphs">San Francisco, California</text>
 <a href="https://github.com/jlmcm" target="_blank" rel="noopener noreferrer">
-<text x="399" y="282" fill="#2049E9" font-size="11.5" font-weight="400" letter-spacing="0" textLength="89.459" lengthAdjust="spacingAndGlyphs">github.com/jlmcm</text>
-</a>
-<a href="https://jlmcm.github.io/JoesPortfolioWebsite/" target="_blank" rel="noopener noreferrer">
-<text x="399" y="302" fill="#2049E9" font-size="11.5" font-weight="400" letter-spacing="0" textLength="84.364" lengthAdjust="spacingAndGlyphs">Portfolio website</text>
+<text x="400" y="285" fill="#2049E9" font-size="11.9" font-weight="400" letter-spacing="0" textLength="92.57" lengthAdjust="spacingAndGlyphs">github.com/jlmcm</text>
 </a>
 </g>
-<path d="M399 326 L568 326" stroke="#CED4DF" stroke-width="0.9" fill="none"/>
+<path d="M44 358 L362 358" stroke="#CED4DF" stroke-width="0.9" fill="none"/>
+<path d="M400 315 L568 315" stroke="#CED4DF" stroke-width="0.9" fill="none"/>
+<g role="group" aria-label="Development experience">
+<text x="44" y="385" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="74.272" lengthAdjust="spacingAndGlyphs">EXPERIENCE</text>
+<text x="44" y="421" fill="#12141A" font-size="18" font-weight="700" letter-spacing="-0.64" textLength="185.622" lengthAdjust="spacingAndGlyphs">Shared studio calendar</text>
+<text x="44" y="441" fill="#2049E9" font-size="11.6" font-weight="700" letter-spacing="-0.2" textLength="124.722" lengthAdjust="spacingAndGlyphs">Full-stack development</text>
+<text x="44" y="468" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="309.917" lengthAdjust="spacingAndGlyphs">Built a booking tool for a group of community studios. Visitors</text>
+<text x="44" y="484" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="308.016" lengthAdjust="spacingAndGlyphs">can compare rooms, see when each one is free, and reserve</text>
+<text x="44" y="500" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="175.632" lengthAdjust="spacingAndGlyphs">a time without waiting for an email.</text>
+<text x="44" y="527" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="297.219" lengthAdjust="spacingAndGlyphs">Added a check at the database level so two visitors cannot</text>
+<text x="44" y="543" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="199.184" lengthAdjust="spacingAndGlyphs">book the same room for the same time.</text>
+<text x="44" y="599" fill="#12141A" font-size="18" font-weight="700" letter-spacing="-0.64" textLength="164.266" lengthAdjust="spacingAndGlyphs">Personal reading list</text>
+<text x="44" y="619" fill="#2049E9" font-size="11.6" font-weight="700" letter-spacing="-0.2" textLength="96.461" lengthAdjust="spacingAndGlyphs">Web development</text>
+<text x="44" y="646" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="267.953" lengthAdjust="spacingAndGlyphs">Designed a reading list that keeps a short note and a</text>
+<text x="44" y="662" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="298.479" lengthAdjust="spacingAndGlyphs">bookmark with each title. Readers can reopen the passage</text>
+<text x="44" y="678" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="204.944" lengthAdjust="spacingAndGlyphs">they last saved, even on another device.</text>
+</g>
 <g role="group" aria-label="Technical skills">
-<text x="399" y="352" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="113.143" lengthAdjust="spacingAndGlyphs">TECHNICAL SKILLS</text>
-<text x="399" y="382" fill="#12141A" font-size="12.5" font-weight="700" letter-spacing="-0.28" textLength="142.477" lengthAdjust="spacingAndGlyphs">Application development</text>
-<text x="399" y="398.5" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="64.447" lengthAdjust="spacingAndGlyphs">C# and .NET</text>
-<text x="399" y="415" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="105.947" lengthAdjust="spacingAndGlyphs">Blazor WebAssembly</text>
-<text x="399" y="431.5" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="122.07" lengthAdjust="spacingAndGlyphs">ASP.NET Core Web API</text>
-<text x="399" y="448" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="117.722" lengthAdjust="spacingAndGlyphs">JavaScript, HTML, CSS</text>
-<text x="399" y="477" fill="#12141A" font-size="12.5" font-weight="700" letter-spacing="-0.28" textLength="26.248" lengthAdjust="spacingAndGlyphs">Data</text>
-<text x="399" y="493.5" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="117.131" lengthAdjust="spacingAndGlyphs">SQL Server and SQLite</text>
-<text x="399" y="510" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="113.998" lengthAdjust="spacingAndGlyphs">Entity Framework Core</text>
-<text x="399" y="526.5" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="99.135" lengthAdjust="spacingAndGlyphs">Microsoft Dataverse</text>
-<text x="399" y="555" fill="#12141A" font-size="12.5" font-weight="700" letter-spacing="-0.28" textLength="111.635" lengthAdjust="spacingAndGlyphs">Microsoft platforms</text>
-<text x="399" y="571.5" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="167.328" lengthAdjust="spacingAndGlyphs">Power Apps and Power Automate</text>
-<text x="399" y="588" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="155.554" lengthAdjust="spacingAndGlyphs">Power BI, Microsoft 365, Intune</text>
+<text x="400" y="342" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="113.143" lengthAdjust="spacingAndGlyphs">TECHNICAL SKILLS</text>
+<text x="400" y="379" fill="#12141A" font-size="13" font-weight="700" letter-spacing="-0.29" textLength="78.727" lengthAdjust="spacingAndGlyphs">Development</text>
+<text x="400" y="396.5" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="66.181" lengthAdjust="spacingAndGlyphs">C# and .NET</text>
+<text x="400" y="414" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="133.633" lengthAdjust="spacingAndGlyphs">JavaScript and TypeScript</text>
+<text x="400" y="431.5" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="80.173" lengthAdjust="spacingAndGlyphs">HTML and CSS</text>
+<text x="400" y="470" fill="#12141A" font-size="13" font-weight="700" letter-spacing="-0.29" textLength="58.802" lengthAdjust="spacingAndGlyphs">Interfaces</text>
+<text x="400" y="487.5" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="108.798" lengthAdjust="spacingAndGlyphs">Blazor WebAssembly</text>
+<text x="400" y="505" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="103.096" lengthAdjust="spacingAndGlyphs">Canvas and WebGL</text>
+<text x="400" y="522.5" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="99.271" lengthAdjust="spacingAndGlyphs">Responsive layouts</text>
+<text x="400" y="561" fill="#12141A" font-size="13" font-weight="700" letter-spacing="-0.29" textLength="83.932" lengthAdjust="spacingAndGlyphs">Data and APIs</text>
+<text x="400" y="578.5" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="76.99" lengthAdjust="spacingAndGlyphs">ASP.NET Core</text>
+<text x="400" y="596" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="120.282" lengthAdjust="spacingAndGlyphs">SQL Server and SQLite</text>
+<text x="400" y="613.5" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="117.065" lengthAdjust="spacingAndGlyphs">Entity Framework Core</text>
+<text x="400" y="652" fill="#12141A" font-size="13" font-weight="700" letter-spacing="-0.29" textLength="33.511" lengthAdjust="spacingAndGlyphs">Tools</text>
+<text x="400" y="669.5" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="75.73" lengthAdjust="spacingAndGlyphs">Git and GitHub</text>
+<text x="400" y="687" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="97.371" lengthAdjust="spacingAndGlyphs">Visual Studio Code</text>
+<text x="400" y="704.5" fill="#39404F" font-size="11.45" font-weight="400" letter-spacing="0" textLength="122.813" lengthAdjust="spacingAndGlyphs">Browser developer tools</text>
 </g>
-<path d="M44 614 L568 614" stroke="#12141A" stroke-width="1.2" fill="none"/>
-<g role="group" aria-label="Personal projects">
-<text x="44" y="641" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="129.826" lengthAdjust="spacingAndGlyphs">PERSONAL PROJECTS</text>
-<text x="44" y="670" fill="#12141A" font-size="16" font-weight="700" letter-spacing="-0.5" textLength="75.516" lengthAdjust="spacingAndGlyphs">Fieldnotes</text>
-<text x="320" y="670" fill="#12141A" font-size="16" font-weight="700" letter-spacing="-0.5" textLength="83.896" lengthAdjust="spacingAndGlyphs">Color study</text>
-<text x="44" y="690" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="231.173" lengthAdjust="spacingAndGlyphs">A desktop text editor with detachable tabs. Pull</text>
-<text x="44" y="705.3" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="233.024" lengthAdjust="spacingAndGlyphs">a note into a separate window to compare files,</text>
-<text x="44" y="720.6" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="136.353" lengthAdjust="spacingAndGlyphs">then drag it back into place.</text>
-<text x="320" y="690" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="233.013" lengthAdjust="spacingAndGlyphs">A color picker that shows how the same palette</text>
-<text x="320" y="705.3" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="235.521" lengthAdjust="spacingAndGlyphs">looks on a screen, a poster, and a set of printed</text>
-<text x="320" y="720.6" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="32.224" lengthAdjust="spacingAndGlyphs">labels.</text>
+<path d="M44 739 L568 739" stroke="#CED4DF" stroke-width="0.9" fill="none"/>
+<text x="44" y="760" fill="#12141A" font-size="9.1" font-weight="700" letter-spacing="0.91" textLength="76.849" lengthAdjust="spacingAndGlyphs">JOE McMAHON</text>
+<text x="149" y="760" fill="#596073" font-size="9" font-weight="700" letter-spacing="0.9" textLength="89.307" lengthAdjust="spacingAndGlyphs">SAMPLE RÉSUMÉ</text>
+<text x="529" y="760" fill="#2049E9" font-size="10" font-weight="700" letter-spacing="0.5" textLength="33.58" lengthAdjust="spacingAndGlyphs">01 / 02</text>
+</svg>
+
+<svg class="paper" xmlns="http://www.w3.org/2000/svg" role="document" aria-label="Joe McMahon, résumé, page 2 of 2" viewBox="0 0 612 792" stroke-linecap="round" font-family="Arial,Helvetica,sans-serif">
+<g role="group" aria-label="Selected projects">
+<text x="42" y="84" fill="#12141A" font-size="48" font-weight="700" letter-spacing="-2.85" textLength="177.474" lengthAdjust="spacingAndGlyphs">Selected</text>
+<text x="42" y="128" fill="#12141A" font-size="48" font-weight="700" letter-spacing="-2.85" textLength="166.77" lengthAdjust="spacingAndGlyphs">projects</text>
+<text x="44" y="164" fill="#2049E9" font-size="17.2" font-weight="700" letter-spacing="-0.58" textLength="107.926" lengthAdjust="spacingAndGlyphs">Joe McMahon</text>
+<g role="img" aria-label="T-38">
+<path d="M410.017 125.429 L455.245 103.37" stroke="#2049E9" stroke-width="1.8360000000000003" fill="none"/>
+<path d="M420.064 124.312 L445.123 112.09" stroke="#FF5B2C" stroke-width="1.2240000000000002" fill="none"/>
+<path d="M427.473 113.132 L452.532 100.911" stroke="#7898CC" stroke-width="0.7480000000000001" fill="none"/>
+<path d="M438.758 109.898 L424.076 87.553 L431.709 84.587 L459.896 94.293 L473.014 90.164 L469.004 95.903 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M439.071 108.989 L425.44 88.022 L431.395 85.496 L458.972 95.5 L469.347 91.953 Z" stroke="none" stroke-width="1" fill="#2049E9"/>
+<path d="M424.986 87.866 L431.097 84.885 L437.462 87.077 L427.683 91.846 Z" stroke="none" stroke-width="1" fill="#FF5B2C"/>
+<path d="M428.876 94.291 L440.488 88.627 L444.125 89.879 L430.374 96.586 Z" stroke="none" stroke-width="1" fill="#FFFFFF"/>
+<path d="M467.811 93.458 L449.731 76.553 L457.05 74.497 L504.169 76.482 Z" stroke="none" stroke-width="1" fill="#2049E9"/>
+<path d="M449.731 76.553 L457.05 74.497 L463.132 74.557 L452.742 79.624 Z" stroke="none" stroke-width="1" fill="#FF5B2C"/>
+<path d="M467.513 92.847 L454.858 80.862 L465.218 78.835 L499.593 77.957 Z" stroke="none" stroke-width="1" fill="#D9E5FB"/>
+<path d="M432.05 111.657 L421.765 106.081 L428.175 103.712 L454.052 100.926 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M433.287 109.54 L465.099 90.999 L496.284 74.275 L504.244 68.88 L527.141 59.982 L540.572 54.944 L559.175 49.654 L565.883 47.895 L558.221 53.902 L538.931 67.093 L507.135 84.114 L493.361 93.102 L456.094 109.765 L436.864 116.874 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M438.177 107.156 L467.23 90.715 L496.582 74.887 L503.931 69.789 L526.828 60.891 L540.87 55.556 L557.64 51.159 L539.886 62.845 L479.051 94.786 L441.471 112.358 Z" stroke="none" stroke-width="1" fill="#D9E5FB"/>
+<path d="M441.531 106.276 L493.213 77.286 L505.451 69.804 L538.723 57.359 L552.452 52.933 L525.56 66.049 L440.278 109.913 Z" stroke="none" stroke-width="1" fill="#FFFFFF"/>
+<path d="M442.41 109.63 L517.004 70.222 L546.952 55.616 L537.754 63.128 L441.769 112.969 Z" stroke="none" stroke-width="1" fill="#2049E9"/>
+<path d="M442.067 113.58 L504.422 81.655 L533.461 66.735 L521.52 74.828 L473.833 99.6 Z" stroke="none" stroke-width="1" fill="#A6C4EA"/>
+<path d="M493.213 77.286 L499.086 67.612 L507.047 62.217 L512.219 61.964 L518.033 58.372 L524.13 56.911 L533.849 58.223 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M497.193 74.589 L500.905 68.239 L506.421 64.035 L510.684 63.469 L514.008 65.631 Z" stroke="none" stroke-width="1" fill="#3966BD"/>
+<path d="M515.841 64.736 L513.129 62.277 L518.629 59.594 L523.504 58.73 L529.884 59.401 Z" stroke="none" stroke-width="1" fill="#244583"/>
+<path d="M500.905 68.239 L506.421 64.035 L504.84 70.102 L500.562 72.189 Z" stroke="none" stroke-width="1" fill="#A9E8FF"/>
+<path d="M515.871 61.696 L521.059 59.922 L519.195 63.857 L515.841 64.736 Z" stroke="none" stroke-width="1" fill="#99DAFA"/>
+<path d="M544.835 54.378 L564.05 48.789" stroke="#0A1B43" stroke-width="0.544" fill="none"/>
+<path d="M547.891 52.888 L565.272 48.193 L557.923 53.291 L546.907 60.177 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M446.375 108.453 L488.278 84.232 L499.28 78.867 L499.801 87.691 L474.429 100.822 L445.421 112.701 Z" stroke="none" stroke-width="1" fill="#7898CC"/>
+<path d="M448.209 107.559 L492.855 82.757 L491.9 87.005 L453.679 107.917 Z" stroke="none" stroke-width="1" fill="#D9E5FB"/>
+<path d="M492.855 82.757 L498.668 79.165 L498.892 87.378 L493.108 87.929 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M431.752 111.046 L438.177 107.156 L442.052 115.101 L435.031 117.769 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M433.883 110.763 L436.566 116.263" stroke="#7898CC" stroke-width="1.36" fill="none"/>
+<path d="M438.132 111.717 L458.286 103.4 L442.871 124.537 L434.926 128.412 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M439.041 112.03 L453.694 106.396 L441.664 123.612 L436.163 126.295 Z" stroke="none" stroke-width="1" fill="#A6C4EA"/>
+<path d="M463.771 102.238 L497.699 84.934 L478.721 128.236 L468.629 133.914 Z" stroke="none" stroke-width="1" fill="#0A1B43"/>
+<path d="M465.903 101.955 L495.553 86.737 L477.513 127.311 L469.255 132.096 Z" stroke="none" stroke-width="1" fill="#2049E9"/>
+<path d="M466.514 101.657 L492.795 88.839 L478.215 117.89 L468.734 123.271 Z" stroke="none" stroke-width="1" fill="#D9E5FB"/>
+<path d="M468.348 100.762 L490.961 89.733 L474.607 113.597 L469.107 116.28 Z" stroke="none" stroke-width="1" fill="#FFFFFF"/>
+<path d="M468.406 125.701 L481.241 119.441 L478.423 127.624 L469.255 132.096 Z" stroke="none" stroke-width="1" fill="#FF5B2C"/>
+<path d="M467.721 102.581 L469.971 121.155" stroke="#7898CC" stroke-width="0.44200000000000006" fill="none"/>
 </g>
-<path d="M44 755 L568 755" stroke="#CED4DF" stroke-width="0.8" fill="none"/>
-<text x="44" y="746" fill="#596073" font-size="9.3" font-weight="700" letter-spacing="1.2" textLength="95.524" lengthAdjust="spacingAndGlyphs">SAMPLE RESUME</text>
+<path d="M441 40 C441.72 44.44 442.56 45.28 447 46 C442.56 46.72 441.72 47.56 441 52 C440.28 47.56 439.44 46.72 435 46 C439.44 45.28 440.28 44.44 441 40" stroke="none" stroke-width="1" fill="#2049E9"/>
+<path d="M530 125 C530.84 130.18 531.82 131.16 537 132 C531.82 132.84 530.84 133.82 530 139 C529.16 133.82 528.18 132.84 523 132 C528.18 131.16 529.16 130.18 530 125" stroke="none" stroke-width="1" fill="#FF5B2C"/>
+<circle cx="506" cy="143" r="2.5" fill="#2049E9"/>
+<path d="M44 195 L568 195" stroke="#12141A" stroke-width="1.45" fill="none"/>
+</g>
+<g role="group" aria-label="Fieldnotes">
+<text x="44" y="231" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="54.56" lengthAdjust="spacingAndGlyphs">DESKTOP</text>
+<text x="44" y="262" fill="#12141A" font-size="24" font-weight="700" letter-spacing="-1.05" textLength="110.574" lengthAdjust="spacingAndGlyphs">Fieldnotes</text>
+<text x="44" y="287" fill="#596073" font-size="11.3" font-weight="400" letter-spacing="0" textLength="65.314" lengthAdjust="spacingAndGlyphs">C# and .NET</text>
+<text x="44" y="303" fill="#596073" font-size="11.3" font-weight="400" letter-spacing="0" textLength="34.544" lengthAdjust="spacingAndGlyphs">SQLite</text>
+<text x="232" y="233" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="327.308" lengthAdjust="spacingAndGlyphs">A notebook for people who keep two drafts open at once. Drag</text>
+<text x="232" y="249.3" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="322.057" lengthAdjust="spacingAndGlyphs">a tab out to compare notes side by side, then drop it back into</text>
+<text x="232" y="265.6" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="103.616" lengthAdjust="spacingAndGlyphs">the original window.</text>
+<text x="232" y="297" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="333.173" lengthAdjust="spacingAndGlyphs">Saved the cursor position, scroll position, and selection for each</text>
+<text x="232" y="313.3" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="267.577" lengthAdjust="spacingAndGlyphs">tab so switching windows keeps the reader’s place.</text>
+</g>
+<path d="M44 381 L568 381" stroke="#CED4DF" stroke-width="0.9" fill="none"/>
+<g role="group" aria-label="Color Study">
+<text x="44" y="415" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="87.756" lengthAdjust="spacingAndGlyphs">DESIGN TOOLS</text>
+<text x="44" y="446" fill="#12141A" font-size="24" font-weight="700" letter-spacing="-1.05" textLength="125.508" lengthAdjust="spacingAndGlyphs">Color Study</text>
+<text x="44" y="471" fill="#596073" font-size="11.3" font-weight="400" letter-spacing="0" textLength="54.003" lengthAdjust="spacingAndGlyphs">TypeScript</text>
+<text x="44" y="487" fill="#596073" font-size="11.3" font-weight="400" letter-spacing="0" textLength="38.307" lengthAdjust="spacingAndGlyphs">Canvas</text>
+<text x="232" y="417" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="333.185" lengthAdjust="spacingAndGlyphs">A palette editor that previews the same colors on a poster, a set</text>
+<text x="232" y="433.3" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="316.157" lengthAdjust="spacingAndGlyphs">of labels, and a phone screen. A single edit updates all three</text>
+<text x="232" y="449.6" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="49.831" lengthAdjust="spacingAndGlyphs">previews.</text>
+<text x="232" y="481" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="320.075" lengthAdjust="spacingAndGlyphs">Added a contrast checker that identifies hard-to-read text and</text>
+<text x="232" y="497.3" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="278.067" lengthAdjust="spacingAndGlyphs">previews a lighter or darker shade before replacing it.</text>
+</g>
+<path d="M44 558 L568 558" stroke="#CED4DF" stroke-width="0.9" fill="none"/>
+<g role="group" aria-label="Pocket Map">
+<text x="44" y="590" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="24.97" lengthAdjust="spacingAndGlyphs">WEB</text>
+<text x="44" y="621" fill="#12141A" font-size="24" font-weight="700" letter-spacing="-1.05" textLength="123.918" lengthAdjust="spacingAndGlyphs">Pocket Map</text>
+<text x="44" y="646" fill="#596073" font-size="11.3" font-weight="400" letter-spacing="0" textLength="52.748" lengthAdjust="spacingAndGlyphs">JavaScript</text>
+<text x="44" y="662" fill="#596073" font-size="11.3" font-weight="400" letter-spacing="0" textLength="55.901" lengthAdjust="spacingAndGlyphs">IndexedDB</text>
+<text x="232" y="592" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="331.899" lengthAdjust="spacingAndGlyphs">A pocket guide to independent bookstores. Readers can save a</text>
+<text x="232" y="608.3" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="307.638" lengthAdjust="spacingAndGlyphs">short list of stops, add notes about each shop, and arrange</text>
+<text x="232" y="624.6" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="134.449" lengthAdjust="spacingAndGlyphs">them into a walking route.</text>
+<text x="232" y="656" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="319.45" lengthAdjust="spacingAndGlyphs">Kept the saved route and notes available offline, so the guide</text>
+<text x="232" y="672.3" fill="#39404F" font-size="11.8" font-weight="400" letter-spacing="0" textLength="323.969" lengthAdjust="spacingAndGlyphs">still works on the subway or inside a store with poor reception.</text>
+</g>
+<path d="M44 739 L568 739" stroke="#CED4DF" stroke-width="0.9" fill="none"/>
+<text x="44" y="760" fill="#12141A" font-size="9.1" font-weight="700" letter-spacing="0.91" textLength="76.849" lengthAdjust="spacingAndGlyphs">JOE McMAHON</text>
+<text x="149" y="760" fill="#596073" font-size="9" font-weight="700" letter-spacing="0.9" textLength="89.307" lengthAdjust="spacingAndGlyphs">SAMPLE RÉSUMÉ</text>
+<text x="529" y="760" fill="#2049E9" font-size="10" font-weight="700" letter-spacing="0.5" textLength="33.58" lengthAdjust="spacingAndGlyphs">02 / 02</text>
 </svg>
 
   </div>
@@ -199,6 +363,63 @@ zoom.addEventListener('click',()=>sizePaper(!document.body.classList.contains('e
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.body.classList.contains('enlarged'))sizePaper(false);
 });
+
+// Damped motion only affects the toys. Dragging never moves the document.
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const flyers=Array.from(document.querySelectorAll('.toy'),(el,i)=>{
+  const img=el.querySelector('img');
+  const a={el,img,i,x:0,y:0,dx:0,dy:0,spin:0,pointer:null};
+  function kick(){
+    if(still.matches){img.style.filter='brightness(1.12)';setTimeout(()=>img.style.filter='',220);return}
+    a.dy=-360;a.dx=(i%2===0?1:-1)*155;a.spin=22;
+    run();
+  }
+  el.addEventListener('click',e=>{if(e.detail===0)kick()});
+  el.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    a.pointer=e.pointerId;el.setPointerCapture(a.pointer);el.classList.add('held');
+    a.sx=e.clientX-a.x;a.sy=e.clientY-a.y;a.last=e.timeStamp;a.drag=false;
+    a.dx=a.dy=0;run();
+  });
+  el.addEventListener('pointermove',e=>{
+    if(a.pointer!==e.pointerId)return;
+    const x=e.clientX-a.sx,y=e.clientY-a.sy,dt=Math.max(8,e.timeStamp-a.last)*.001;
+    a.dx=Math.min(880,Math.max(-880,(x-a.x)/dt));
+    a.dy=Math.min(880,Math.max(-880,(y-a.y)/dt));
+    a.last=e.timeStamp;a.x=x;a.y=y;a.drag ||= Math.hypot(x,y)>4;run();
+  });
+  function release(e){
+    if(e.pointerId!==a.pointer)return;
+    a.pointer=null;el.classList.remove('held');
+    if(still.matches)a.x=a.y=a.dx=a.dy=a.spin=0;
+    if(!a.drag)kick();
+    run();
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(name,release);
+  el.addEventListener('pointerenter',()=>{if(!still.matches&&a.pointer===null){a.dy=-93;run()}});
+  return a;
+});
+let toyFrame=0,previous=0;
+function run(){if(!toyFrame&&!document.hidden&&!document.body.classList.contains('enlarged'))toyFrame=requestAnimationFrame(float)}
+function float(now){
+  toyFrame=0;
+  const dt=Math.min(.035,(now-previous)/1000);previous=now;
+  for(const a of flyers){
+    if(a.pointer===null){
+      a.dx-=dt*(a.x*95+a.dx*12);a.dy-=dt*(a.y*95+a.dy*12);
+      a.x+=a.dx*dt;a.y+=a.dy*dt;
+    }
+    a.spin*=Math.exp(-5*dt);
+    const wave=still.matches?0:Math.sin(now*.00165+a.i*2.2);
+    a.img.style.transform='translate('+a.x.toFixed(2)+'px,'+(a.y+wave*3.8).toFixed(2)+'px) rotate('+(a.spin+a.dx*.018+2.5*wave).toFixed(2)+'deg)';
+  }
+  if(!still.matches)run();
+}
+document.addEventListener('visibilitychange',run);
+zoom.addEventListener('click',run);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')run()});
+still.addEventListener('change',run);run();
+
 </script>
 </body>
 </html>
