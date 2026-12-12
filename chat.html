@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5uYqiQAaBVzrOPShlfw+y7IWJ+MTdD/mfYQc/24y5wI='; style-src 'unsafe-inline'; connect-src https://openrouter.ai; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Chat · Joe McMahon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M3 27 Q3 20 7 14L8 5Q8 1 12 4L17 8Q22 7 27 8L33 4Q36 2 36 6L37 15Q42 24 40 31Q38 40 22 40Q3 40 3 27'/%3E%3Cg fill='white'%3E%3Ccircle cx='15' cy='20' r='3.7'/%3E%3Ccircle cx='29' cy='20' r='3.7'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+
+:root{
+  --ink:#151517;
+  --secondary:#5d5d64;
+  --edge:clamp(1.4rem,4.15vw,5.65rem);
+  --header:clamp(5.1rem,11.6svh,7rem);
+  font-family:"Segoe UI Variable Text","Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);background:white;color-scheme:light;
+  -webkit-font-smoothing:antialiased;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,ul {margin:0}
+html:has(#home:not([hidden])) {overflow:hidden}
+a {color:inherit;text-decoration:none}
+button {font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+a,button {-webkit-tap-highlight-color:transparent}
+:focus-visible {outline:2px solid #225dd0;outline-offset:6px;border-radius:5px}
+[hidden] {display:none!important}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mast {height:var(--header);padding:0 var(--edge);display:flex;align-items:center;justify-content:space-between;position:relative;z-index:5;pointer-events:none}
+.mast a {pointer-events:auto}
+.mark {display:grid;place-items:center;height:44px;width:44px;margin-left:-4px}
+.mark svg {width:41px;display:block;transition:transform .25s}
+.mark:hover svg {transform:rotate(-10deg) translateY(-2px)}
+nav {display:flex;gap:clamp(1.5rem,3.1vw,3.35rem);align-items:center;font-size:1.03rem;font-weight:530;letter-spacing:-.02em}
+nav a {position:relative;display:grid;align-items:center;min-height:44px}
+nav a:not(.github)::after {content:"";position:absolute;bottom:6px;height:1.5px;left:0;right:0;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .22s}
+nav a[aria-current]::after, nav a:hover::after {transform:scaleX(1)}
+nav .github {width:28px;justify-items:center}
+.github svg {width:24px;height:24px}
+.github:hover {color:#595965}
+
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.mast{flex:none}
+.chat{width:min(49rem,92%);margin:0 auto;min-height:0;flex:1;display:flex;flex-direction:column}
+.chatbar,.stand,.composer-line,.options,.actions,.row,.small-btn,.pill,.topbar,.modelTools{display:flex;align-items:center}
+.chatbar,.composer-line,.topbar,.row,.actions,.modelTools{justify-content:space-between;gap:.8rem}
+.chatbar{padding:.3rem 0 .75rem;border-bottom:1px solid #ececef}
+.small-btn,.pill{justify-content:center;gap:.5rem;font-size:.96rem;letter-spacing:-.014em;font-weight:540;min-height:42px}
+.small-btn{padding:.4rem .67rem;border-radius:.65rem}
+.small-btn:hover{background:#f3f4f5}
+.small-btn svg,.stand svg,.composer-line svg,.close svg,.row svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.options{gap:.45rem}
+.pill{border-radius:32px;background:#151517;color:#fff;padding:.75rem 1.35rem;min-height:44px;white-space:nowrap}
+.pill:hover,.send:hover{background:#35363b}
+button:disabled{opacity:.46;cursor:default}
+.stream{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e0e1e4 transparent;overflow-wrap:anywhere}
+.stand{justify-content:center;flex-direction:column;text-align:center;min-height:100%;padding:1.35rem .6rem;gap:1rem}
+.stand img{width:clamp(70px,14vh,124px);filter:drop-shadow(0 8px 8px #4f250e14)}
+h1{font-size:clamp(2rem,4.3vw,3.55rem);font-weight:670;line-height:1.04;letter-spacing:-.06em}
+#support,.notice,.info,ol{color:#5a5b65;line-height:1.5}
+#support{font-size:1.02rem;max-width:30rem;margin:0}
+.chatFoot{margin-top:.85rem;padding:0 .23rem max(.6rem,env(safe-area-inset-bottom))}
+.composer{border:1px solid #dadbe1;border-radius:1.5rem;padding:.95rem 1rem .78rem;box-shadow:0 5px 19px #16182e0a}
+.composer:focus-within{border-color:#91939a}
+textarea{display:block;width:100%;border:none;background:transparent;outline:none!important;font:inherit;line-height:1.5;font-size:1.0625rem;padding:0 .22rem;resize:none;min-height:2.7rem;max-height:22vh}
+.send,.close{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border-radius:100%;background:#151517;color:#fff}
+.close{width:37px;height:37px;color:var(--ink);background:#f2f2f5}
+#modelName{max-width:75%;text-align:left;color:#5f6069;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92rem}
+.notice{text-align:center;font-size:.82rem;margin:.72rem 0 0}
+#error{color:#ac3127;font-size:.95rem;line-height:1.4;margin:0 0 .6rem}
+#error:empty,.feedback:empty{display:none}
+#messages{display:flex;align-items:stretch;flex-direction:column;gap:1.4rem;margin:1.7rem .4rem}
+#messages:empty{display:none}
+.bubble{white-space:pre-wrap;line-height:1.64;font-size:1.04rem;word-break:break-word}
+.user{align-self:flex-end;padding:.68rem 1rem;max-width:82%;border-radius:1.3rem 1.3rem .4rem 1.3rem;background:#f2f3f6}
+.answer{padding-right:.55rem}
+.answer pre{white-space:pre;overflow:auto;padding:1rem;border-radius:12px;background:#f4f5f7;font: .92rem/1.55 Consolas,monospace}
+.waiting{color:#74757c}
+dialog{padding:0;width:min(34.5rem,94vw);border:none;border-radius:1.55rem;box-shadow:0 16px 80px #12162528;max-height:91dvh;color:var(--ink)}
+dialog::backdrop{background:#17172949;backdrop-filter:blur(4px)}
+.panel{padding:clamp(1.15rem,3.6vw,2rem)}
+.topbar{margin:0 0 1.25rem}
+h2{font-size:1.7rem;line-height:1.16;font-weight:650;letter-spacing:-.045em}
+ol{margin:.5rem 0 1.1rem;padding-left:1.28rem;font-size:.96rem}
+li+li{margin:.38rem 0 0}
+.panel a{color:#1740c0;text-decoration:underline;text-underline-offset:3px}
+label{font-size:.96rem;font-weight:570;letter-spacing:-.01em}
+input[type=password],input[type=text],select{width:100%;min-height:45px;padding:.67rem .86rem;border:1px solid #d2d3db;border-radius:.72rem;font:inherit;background:white;color:var(--ink);margin:.4rem 0}
+select{padding-right:2.1rem;appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%2325272a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.check{display:flex;align-items:center;gap:.5rem;font-weight:450;cursor:pointer;padding:.6rem 0 .9rem}
+.check input{width:18px;height:18px;accent-color:#171719}
+.info,.feedback{font-size:.9rem;line-height:1.45;margin:.45rem 0}
+.modelTools{margin-top:.72rem}
+.modelTools button{color:#2146c0;font-size:.9rem}
+.feedback{color:#a42720}
+#forget{color:#aa2f26}
+.actions{margin-top:1rem;flex-wrap:wrap}
+#save{margin-left:auto}
+#savedInfo{margin-bottom:1rem}
+@media(max-width:740px){
+ .mast{height:4.8rem}.mark svg{width:33px}.mark{width:36px}.github svg{width:21px;height:21px}nav .github{width:23px}
+ .chatbar{padding:.15rem 0 .45rem}.small-btn{font-size:.9rem;padding:.35rem}.stand{gap:.92rem}
+ .options{gap:.23rem}.notice{font-size:.77rem}.chatFoot{margin-top:.6rem}
+ .chat{width:94%}.composer{padding:.82rem}.modelTools button{font-size:.85rem}
+}
+@media(max-height:630px){.mast{height:3.7rem}.stand img{display:none}.stand{gap:.7rem}.stand h1{font-size:1.8rem}.notice{margin:.45rem 0 0}.chatbar{padding:0}}
+
+@media(max-width:740px){nav{gap:clamp(.57rem,3vw,1.4rem);font-size:clamp(.825rem,3.55vw,1rem)}}@media(max-width:385px){:root{--edge:3.75vw}nav{gap:2.6vw}.mast .mark,.mast .mark svg{width:30px}nav .github,nav .github svg{width:19px}}@media(max-width:342px){nav{gap:2.4vw;font-size:.80rem}.mast .mark,.mast .mark svg{width:26px}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <a class="mark" href="./" aria-label="Joe McMahon home">
+    <svg viewBox="0 0 44 44" fill="currentColor" aria-hidden="true">
+      <path d="M2.2 27.3c0-4.6 1.7-9.2 3.7-13.2L7.2 5.5C7.6 2.8 9 2 11.1 3.4l6 4a31 31 0 0 1 10.4 0l5.7-4c2-1.4 3.5-.5 3.9 2.1l1.4 9.3c1.8 4.1 3.3 8.2 3.3 12.9 0 9-7.1 12.3-19.9 12.3C9.4 40 2.2 36 2.2 27.3Z"/>
+      <g fill="#fff"><ellipse cx="14.5" cy="20.3" rx="4.4" ry="4.75"/><ellipse cx="29.6" cy="20.3" rx="4.4" ry="4.75"/></g>
+      <circle cx="15.2" cy="20.3" r="1.6"/><circle cx="28.9" cy="20.3" r="1.6"/>
+    </svg>
+  </a>
+  <nav aria-label="Main">
+    <a href="./#about">About</a><a href="./#projects">Projects</a><a href="resume.html">Résumé</a>
+    <a href="game.html">Game</a><a href="chat.html" aria-current="page">Chat</a><a class="github" href="https://github.com/jlmcm" aria-label="Joe on GitHub" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.79 23.39c.6.1.82-.26.82-.58l-.02-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.09-.73.09-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.77.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22l-.01 3.3c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z"/></svg>
+    </a>
+  </nav>
+</header>
+<main class="chat">
+  <div class="chatbar">
+    <button class="small-btn" id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M18 3a2.1 2.1 0 0 1 3 3L11 16l-4 1 1-4Z"/></svg>New chat</button>
+    <div class="options">
+      <button class="small-btn" id="lock" hidden>Lock</button>
+      <button class="small-btn" id="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>Settings</button>
+    </div>
+  </div>
+  <div class="stream" id="stream">
+    <section class="stand" id="stand">
+      <img alt="" src="toys/terminal.webp" width="120" style="height:auto">
+      <h1 id="greeting">What’s on your mind?</h1>
+      <p id="support">Connect your own OpenRouter key to start a conversation.</p>
+      <button class="pill" id="setup">Set up chat</button>
+    </section>
+    <div id="messages" role="log" aria-label="Conversation" aria-live="polite"></div>
+  </div>
+  <div class="chatFoot">
+    <p id="error" role="alert"></p>
+    <form id="compose" class="composer">
+      <textarea id="question" rows="1" maxlength="15000" aria-label="Message" placeholder="Ask anything…" autocomplete="off"></textarea>
+      <div class="composer-line">
+        <button type="button" id="modelName" title="Choose a model in Settings">OpenRouter · Free models</button>
+        <button class="send" aria-label="Send message" type="submit" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="sendPath" d="m3 3 18 9-18 9 3-9-3-9Zm3 9h15"/></svg></button>
+      </div>
+    </form>
+    <p class="notice">OpenRouter and the model provider receive your chat. This page keeps messages in memory only.</p>
+  </div>
+</main>
+<dialog id="dialog" aria-labelledby="title">
+  <form id="prefs" class="panel" autocomplete="off">
+    <div class="topbar"><h2 id="title">Chat settings</h2><button class="close" id="close" type="button" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+    <div id="entry">
+      <ol>
+        <li>Sign in to <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">OpenRouter Keys</a>, create a dedicated key, and set a low spending limit.</li>
+        <li>Paste the key below. Keep <strong>Free models</strong> selected or choose a specific model. Paid models use your OpenRouter credits.</li>
+        <li>Choose <strong>Save settings</strong>, type a message, and press Enter. Shift + Enter adds a line.</li>
+      </ol>
+      <label for="key">OpenRouter API key</label>
+      <input type="password" id="key" autocomplete="new-password" placeholder="sk-or-…" maxlength="512" spellcheck="false" autocapitalize="none">
+      <label class="check"><input type="checkbox" id="remember" checked> Remember my encrypted key on this browser</label>
+    </div>
+    <p class="info" id="savedInfo" hidden></p>
+    <div id="passRow">
+      <label for="pass" id="passLabel">Create a passphrase</label>
+      <input type="password" id="pass" maxlength="512" placeholder="At least 12 characters" autocomplete="new-password">
+      <p class="info" id="passHint">Use a unique passphrase. You’ll enter it to unlock the key on your next visit. If you forget it, remove the saved key and add it again.</p>
+    </div>
+    <div id="choose">
+      <div class="modelTools"><label for="model">Model</label><button type="button" id="loadModels">Load model list</button></div>
+      <select id="model"><option value="openrouter/free">Free models · Automatic</option><option value="custom">Enter a model ID</option></select>
+      <input type="text" id="custom" aria-label="Model ID" placeholder="provider/model" spellcheck="false" hidden>
+      <p class="info" id="modelHint">OpenRouter picks an available free model. Limits apply.</p>
+    </div>
+    <p class="info">Only save keys on a trusted device. This page encrypts saved keys in local storage. OpenRouter receives the key when you send a message. Avoid sensitive information.</p>
+    <p class="feedback" id="feedback" role="alert"></p>
+    <div class="actions">
+      <button class="small-btn" id="forget" type="button" hidden>Forget key</button>
+      <button class="pill" type="submit" id="save">Save settings</button>
+    </div>
+  </form>
+</dialog>
+<script>
+'use strict';
+(()=>{
+const vault='joemcmahon.chat.v1',free='openrouter/free';
+const encoder=new TextEncoder(),decoder=new TextDecoder();
+const base64=data=>btoa(String.fromCharCode(...new Uint8Array(data)));
+const bytes=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0));
+async function derive(passphrase,salt){
+  const master=await crypto.subtle.importKey('raw',encoder.encode(passphrase),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},master,
+     {name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(value,key,salt){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:encoder.encode(vault)},key,encoder.encode(JSON.stringify(value)));
+  return JSON.stringify({v:1,s:base64(salt),iv:base64(iv),payload:base64(ciphertext)});
+}
+async function unseal(str,passphrase){
+  const record=JSON.parse(str);
+  if(record.v!==1||str.length>8192)throw Error();
+  const salt=bytes(record.s),key=await derive(passphrase,salt);
+  const result=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(record.iv),additionalData:encoder.encode(vault)},key,bytes(record.payload));
+  return {value:JSON.parse(decoder.decode(result)),key,salt};
+}
+function loadVault(){
+  try{return localStorage.getItem(vault)}catch{return null}
+}
+function validModel(value){return /^[a-zA-Z0-9._-]+\/[a-zA-Z0-9:._/-]+$/.test(value)&&value.length<=160}
+function validKey(value){return /^sk-or-[A-Za-z0-9._-]{14,505}$/.test(value)}
+function apiError(status){
+  return ({
+   400:'The selected model could not process this message. Try a different model or a shorter message.',
+   401:'OpenRouter rejected this key. Open Settings, forget the key, and add a valid OpenRouter key.',
+   402:'Check your OpenRouter credits or switch to Free models in Settings.',
+   403:'Access was denied. Check the key permissions and your OpenRouter privacy settings.',
+   404:'No provider was available for this model. Choose a different model in Settings.',
+   408:'The provider timed out. Please try again.',
+   413:'The conversation is too long. Start a new chat.',
+   429:'The rate limit was reached. Wait a moment or switch models in Settings.',
+   502:'The provider is not responding. Try a different model.',
+   503:'No provider is available right now. Please try again later.'
+  })[status]||'The provider could not complete your request. Check Settings and try again.';
+}
+async function requestReply(apiKey,model,messages,signal){
+  const response=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+    method:'POST',redirect:'error',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal,
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+apiKey},
+    body:JSON.stringify({model,messages,stream:false})
+  });
+  if(!response.ok)return {error:apiError(response.status)};
+  const data=await response.json();
+  if(data.error)return {error:apiError(Number(data.error.code))};
+  const content=data.choices?.[0]?.message?.content;
+  return typeof content==='string'&&content.trim()?{content}:{error:'The reply was empty. Try a different model in Settings.'};
+}
+const $=id=>document.getElementById(id);
+const settings=$('dialog'),prefs=$('prefs'),input=$('question'),stream=$('stream'),log=$('messages');
+const storeSupported=!!window.crypto?.subtle&&window.isSecureContext;
+let secret='',choice=free,wrappingKey=null,salt=null,record=loadVault(),turns=[],active=null,formEpoch=0;
+const unlocked=()=>!!secret,locked=()=>!secret&&!!record;
+const normalSend=$('sendPath').getAttribute('d');
+function view(){
+  $('stand').hidden=!!log.childElementCount;
+  $('lock').hidden=!unlocked()||!record;
+  $('setup').hidden=unlocked();
+  $('setup').textContent=locked()?'Unlock key':'Set up chat';
+  $('greeting').textContent=locked()?'Welcome back':'What’s on your mind?';
+  $('support').textContent=unlocked()?'Your key is ready. Send a message below.':locked()?'Unlock your saved OpenRouter key with your passphrase.':'Connect your own OpenRouter key to start a conversation.';
+  $('modelName').textContent='OpenRouter · '+(choice===free?'Free models':choice);
+  const send=$('compose').querySelector('.send');
+  send.title=active?'Stop response':'Send message';
+  send.setAttribute('aria-label',send.title);
+  $('sendPath').setAttribute('d',active?'M6 6h12v12H6Z':normalSend);
+}
+function modelInfo(){
+  $('custom').hidden=$('model').value!=='custom';
+  $('modelHint').textContent=$('model').value===free?'OpenRouter picks an available free model. Limits apply.':'Some models charge per token. Check pricing on OpenRouter before sending.';
+}
+function selectChoice(){
+  const listed=[...$('model').options].some(el=>el.value===choice);
+  $('model').value=listed?choice:'custom';
+  $('custom').value=listed?'':choice;
+  modelInfo();
+}
+function showSettings(){
+  formEpoch++;
+  $('feedback').textContent='';
+  $('entry').hidden=!!record||unlocked();
+  $('choose').hidden=locked();
+  $('savedInfo').hidden=!record&&!secret;
+  $('savedInfo').textContent=locked()?'Enter your passphrase to unlock the key saved on this browser.':record?'Your encrypted key is unlocked for this tab. Lock it before stepping away, or forget the key to replace it.':'This key is only in memory. To save it, forget this key and add it again with Remember enabled.';
+  $('forget').hidden=!record&&!secret;
+  $('passLabel').textContent=locked()?'Passphrase':'Create a passphrase';
+  $('passHint').hidden=locked();
+  $('pass').autocomplete=locked()?'current-password':'new-password';
+  $('remember').checked=storeSupported;
+  $('remember').disabled=!storeSupported;
+  $('passRow').hidden=!!secret||(!record&&!storeSupported);
+  $('save').textContent=locked()?'Unlock key':'Save settings';
+  $('save').disabled=false;
+  selectChoice();
+  if(!settings.open)settings.showModal();
+  (locked()?$('pass'):unlocked()?$('model'):$('key')).focus();
+}
+function wipeForm(){
+  formEpoch++;$('pass').value='';$('key').value='';
+}
+function cancelRequest(restore=true){
+  if(!active)return;
+  const r=active;active=null;r.control.abort();r.ask.remove();r.wait.remove();
+  if(restore&&!input.value)input.value=r.text;
+  resize();view();
+}
+function clearChat(){
+  cancelRequest(false);turns=[];log.replaceChildren();$('error').textContent='';input.value='';resize();view();
+}
+function lock(){
+  if(settings.open)settings.close();
+  wipeForm();secret='';choice=free;wrappingKey=null;salt=null;record=loadVault();clearChat();
+}
+$('remember').addEventListener('change',()=>{$('passRow').hidden=!$('remember').checked});
+$('model').addEventListener('change',modelInfo);
+$('close').onclick=()=>settings.close();
+settings.addEventListener('close',wipeForm);
+for(const id of ['settings','setup','modelName'])$(id).onclick=showSettings;
+$('forget').onclick=()=>{
+  if(record){
+    try{localStorage.removeItem(vault)}catch{$('feedback').textContent='Storage is blocked. Remove this site’s saved data in browser settings.';return}
+  }
+  lock();$('support').textContent='Key removed from this browser. You can add a new one in Settings.';
+};
+$('lock').onclick=lock;
+$('clear').onclick=()=>{clearChat();input.focus()};
+window.addEventListener('pagehide',lock);
+window.addEventListener('pageshow',()=>{record=loadVault();view()});
+window.addEventListener('storage',e=>{if(e.key===vault||e.key===null)lock()});
+$('loadModels').onclick=async()=>{
+  const btn=$('loadModels');btn.disabled=true;btn.textContent='Loading…';$('feedback').textContent='';
+  const selected=$('model').value;
+  try{
+    const response=await fetch('https://openrouter.ai/api/v1/models',{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(18000)});
+    if(!response.ok)throw Error();
+    const {data}=await response.json();
+    const items=data.filter(m=>validModel(m.id)&&m.id!==free&&(!m.architecture?.output_modalities||m.architecture.output_modalities.includes('text')));
+    const frag=document.createDocumentFragment();
+    const isFree=m=>Number(m.pricing?.prompt)===0&&Number(m.pricing?.completion)===0;
+    items.sort((a,b)=>Number(isFree(b))-Number(isFree(a))||a.id.localeCompare(b.id));
+    for(const m of items)frag.append(new Option((isFree(m)?'Free · ':'')+(m.name||m.id),m.id));
+    $('model').replaceChildren(new Option('Free models · Automatic',free),frag,new Option('Enter a model ID','custom'));
+    $('model').value=selected;
+    if(!$('model').value)selectChoice();
+    modelInfo();
+  }catch{$('feedback').textContent='Could not load the list. Use Free models or enter an OpenRouter model ID.'}
+  finally{btn.disabled=false;btn.textContent='Reload model list'}
+};
+prefs.addEventListener('submit',async e=>{
+  e.preventDefault();const epoch=formEpoch;
+  const next=$('model').value==='custom'?$('custom').value.trim():$('model').value;
+  const pass=$('pass').value,keyInput=$('key').value.trim();
+  const remember=$('remember').checked;
+  const fail=message=>{$('feedback').textContent=message};
+  if(!locked()&&!validModel(next))return fail('Enter a model ID in the form provider/model.');
+  if(!locked()&&!unlocked()&&!validKey(keyInput))return fail('Enter an OpenRouter key beginning with sk-or-.');
+  if(!unlocked()&&remember&&pass.length<12)return fail('Use a passphrase with at least 12 characters.');
+  $('save').disabled=true;$('feedback').textContent='';
+  const unlocking=locked();
+  try{
+    if(unlocking){
+      const opened=await unseal(record,pass);
+      if(epoch!==formEpoch)return;
+      if(!validKey(opened.value.key)||!validModel(opened.value.model))throw Error();
+      wrappingKey=opened.key;salt=opened.salt;secret=opened.value.key;choice=opened.value.model;
+    }else{
+      const apiKey=secret||keyInput;
+      if(record||(!secret&&remember)){
+        const nextSalt=salt||crypto.getRandomValues(new Uint8Array(16));
+        const nextKey=wrappingKey||await derive(pass,nextSalt);
+        const blob=await seal({key:apiKey,model:next},nextKey,nextSalt);
+        if(epoch!==formEpoch)return;
+        localStorage.setItem(vault,blob);
+        record=blob;wrappingKey=nextKey;salt=nextSalt;
+      }
+      secret=apiKey;choice=next;
+    }
+    settings.close();view();$('error').textContent='';input.focus();
+  }catch{
+    if(epoch===formEpoch)fail(unlocking?'Unable to unlock. Check the passphrase, or forget this key to start over.':'Your browser could not save the key. Try turning off Remember to use it in this tab.');
+  }finally{if(epoch===formEpoch)$('save').disabled=false}
+});
+function addMessage(type,s){
+  const el=document.createElement('div');
+  el.className='bubble '+type;
+  el.setAttribute('aria-label',type==='user'?'You':'Assistant');
+  // Responses are untrusted text. Fenced snippets are displayed without parsing HTML.
+  if(type==='answer'){
+    s.split('\x60\x60\x60').forEach((part,i)=>{
+      if(i%2){
+        const code=document.createElement('pre');code.textContent=part.replace(/^[a-z0-9#+-]*\n/i,'').trimEnd();el.append(code);
+      }else el.append(document.createTextNode(part));
+    });
+  }else el.textContent=s;
+  log.append(el);$('stand').hidden=true;stream.scrollTop=stream.scrollHeight;return el;
+}
+function resize(){input.style.height='auto';input.style.height=Math.min(innerHeight*.22,input.scrollHeight)+'px'}
+input.addEventListener('input',resize);
+input.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!active)$('compose').requestSubmit()}
+});
+$('compose').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(active){cancelRequest();return}
+  if(!unlocked()){showSettings();return}
+  const text=input.value.trim();if(!text){input.focus();return}
+  if(text.includes(secret)||/sk-or-[a-zA-Z0-9_-]{14,}/.test(text)){
+    $('error').textContent='Keep API keys in Settings. Remove the key from your message.';return;
+  }
+  const user={role:'user',content:text};
+  $('error').textContent='';input.value='';resize();
+  const r=active={control:new AbortController(),text,ask:addMessage('user',text),wait:addMessage('waiting','Thinking…')};
+  view();
+  const timer=setTimeout(()=>r.control.abort(),100000);
+  try{
+    const reply=await requestReply(secret,choice,[...turns.slice(-20),user],r.control.signal);
+    if(active!==r)return;
+    if(reply.error){$('error').textContent=reply.error;cancelRequest();return}
+    r.wait.remove();
+    turns.push(user,{role:'assistant',content:reply.content});
+    addMessage('answer',reply.content);
+  }catch{
+    if(active!==r)return;
+    $('error').textContent=r.control.signal.aborted?'The model took too long. Please try again.':'Could not reach OpenRouter. Check your connection and try again.';
+    cancelRequest();
+  }finally{clearTimeout(timer);if(active===r){active=null;view()}}
+});
+view();
+})();
+
+
+</script>
+</body>
+</html>
