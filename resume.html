@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Joe McMahon’s sample software engineering résumé. View it online or download the PDF.">
+<meta name="robots" content="noindex, noarchive">
+<title>Résumé · Joe McMahon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M3 27 Q3 20 7 14L8 5Q8 1 12 4L17 8Q22 7 27 8L33 4Q36 2 36 6L37 15Q42 24 40 31Q38 40 22 40Q3 40 3 27'/%3E%3Cg fill='white'%3E%3Ccircle cx='15' cy='20' r='3.7'/%3E%3Ccircle cx='29' cy='20' r='3.7'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+
+:root{
+  --ink:#151517;
+  --secondary:#5d5d64;
+  --edge:clamp(1.4rem,4.15vw,5.65rem);
+  --header:clamp(5.1rem,11.6svh,7rem);
+  font-family:"Segoe UI Variable Text","Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);background:white;color-scheme:light;
+  -webkit-font-smoothing:antialiased;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,ul {margin:0}
+html:has(#home:not([hidden])) {overflow:hidden}
+a {color:inherit;text-decoration:none}
+button {font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+a,button {-webkit-tap-highlight-color:transparent}
+:focus-visible {outline:2px solid #225dd0;outline-offset:6px;border-radius:5px}
+[hidden] {display:none!important}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mast {height:var(--header);padding:0 var(--edge);display:flex;align-items:center;justify-content:space-between;position:relative;z-index:5;pointer-events:none}
+.mast a {pointer-events:auto}
+.mark {display:grid;place-items:center;height:44px;width:44px;margin-left:-4px}
+.mark svg {width:41px;display:block;transition:transform .25s}
+.mark:hover svg {transform:rotate(-10deg) translateY(-2px)}
+nav {display:flex;gap:clamp(1.5rem,3.1vw,3.35rem);align-items:center;font-size:1.03rem;font-weight:530;letter-spacing:-.02em}
+nav a {position:relative;display:grid;align-items:center;min-height:44px}
+nav a:not(.github)::after {content:"";position:absolute;bottom:6px;height:1.5px;left:0;right:0;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .22s}
+nav a[aria-current]::after, nav a:hover::after {transform:scaleX(1)}
+nav .github {width:28px;justify-items:center}
+.github svg {width:24px;height:24px}
+.github:hover {color:#595965}
+
+body {background:#f4f5f7;min-height:100vh}
+.mast {background:white}
+main {padding:clamp(1.3rem,4vh,3.1rem) 0 5rem}
+.toolbar {display:flex;align-items:center;justify-content:space-between;gap:1rem;width:min(51rem,100% - 2 * var(--edge));margin:0 auto 1.3rem}
+h1 {font-size:clamp(1.57rem,3.5vw,2rem);font-weight:640;letter-spacing:-.05em}
+.actions {display:flex;align-items:center;gap:.85rem}
+.download,.zoom {display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:44px;font-weight:550;font-size:.96rem;letter-spacing:-.01em;border-radius:24px}
+.download {padding:.76rem 1.27rem;color:#fff;background:#14151a;transition:background .17s}
+.download:hover {background:#2049e9}
+.zoom {width:44px;color:#2f333d;background:#fff;box-shadow:0 0 0 1px #13131814}
+.zoom:hover {color:#2049e9}
+.zoom[aria-pressed=true] .vertical {display:none}
+.paper {display:block;background:#fff;width:min(51rem,100% - 2 * var(--edge));height:auto;flex:none;margin:0 auto;box-shadow:0 1px 3px #070b1912,0 10px 34px -8px #16263c20}
+.paper a:hover text {text-decoration:underline}
+.document {overflow:auto;padding:2px 0 2rem}
+body.enlarged .document {padding:2px var(--edge) 2rem}
+body.enlarged .paper {width:clamp(47rem,105vw,70rem)}
+.mobile-access {display:none}
+@media(max-width:700px){
+  .mast {height:4.8rem}
+  .mark {width:36px}
+  .mark svg {width:34px}
+  :root {--edge:5.2vw}
+  nav {font-size:clamp(.875rem,3.7vw,1rem);gap:clamp(.81rem,4.55vw,1.7rem)}
+  .github svg {width:21px;height:21px}
+  nav .github {width:23px}
+  .toolbar {gap:.6rem;margin-bottom:1rem}
+  .actions {gap:.62rem}
+  .download {font-size:.875rem;padding:.7rem .93rem;gap:.4rem}
+  .zoom {width:41px;min-height:41px}
+  .paper {width:calc(100% - 1.55rem)}
+  .mobile-access {display:block;text-align:center;margin:.1rem auto;font-size:1rem}
+  .mobile-access a {text-decoration:underline;text-underline-offset:4px}
+}
+@media(max-width:355px){.download svg{display:none}.actions{gap:.4rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@page {size:letter;margin:0}
+@media print{
+  .mast,.toolbar,.mobile-access {display:none}
+  body,main,.document,body.enlarged .document {padding:0;background:white;overflow:visible}
+  .paper,body.enlarged .paper {width:8.5in;height:11in;box-shadow:none;margin:0}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <a class="mark" href="./" aria-label="Joe McMahon home">
+    <svg viewBox="0 0 44 44" fill="currentColor" aria-hidden="true">
+      <path d="M2.2 27.3c0-4.6 1.7-9.2 3.7-13.2L7.2 5.5C7.6 2.8 9 2 11.1 3.4l6 4a31 31 0 0 1 10.4 0l5.7-4c2-1.4 3.5-.5 3.9 2.1l1.4 9.3c1.8 4.1 3.3 8.2 3.3 12.9 0 9-7.1 12.3-19.9 12.3C9.4 40 2.2 36 2.2 27.3Z"/>
+      <g fill="#fff"><ellipse cx="14.5" cy="20.3" rx="4.4" ry="4.75"/><ellipse cx="29.6" cy="20.3" rx="4.4" ry="4.75"/></g>
+      <circle cx="15.2" cy="20.3" r="1.6"/><circle cx="28.9" cy="20.3" r="1.6"/>
+    </svg>
+  </a>
+  <nav aria-label="Main">
+    <a href="./#about">About</a><a href="./#projects">Projects</a><a href="resume.html" aria-current="page">Résumé</a>
+    <a class="github" href="https://github.com/jlmcm" aria-label="Joe on GitHub" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.79 23.39c.6.1.82-.26.82-.58l-.02-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.09-.73.09-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.77.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22l-.01 3.3c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z"/></svg>
+    </a>
+  </nav>
+</header>
+<main>
+  <div class="toolbar">
+    <h1>Résumé</h1>
+    <div class="actions">
+      <button class="zoom" type="button" aria-label="Enlarge résumé" title="Enlarge résumé" aria-pressed="false">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.2 15.2 21 21M7 10h6"/><path class="vertical" d="M10 7v6"/></svg>
+      </button>
+      <a class="download" href="Joe-McMahon-Resume.pdf" download="Joe-McMahon-Resume.pdf">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-4.3L12 15l4.5-4.3M4.5 16.5v2A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg>
+        Download PDF
+      </a>
+    </div>
+  </div>
+  <div class="document" tabindex="0" role="region" aria-label="One-page résumé">
+    <svg class="paper" xmlns="http://www.w3.org/2000/svg" role="document" aria-label="Joe McMahon, résumé" viewBox="0 0 612 792" stroke-linecap="round" font-family="Arial,Helvetica,sans-serif">
+<g role="group" aria-label="Joe McMahon, software engineer">
+<text x="40" y="83" fill="#12141A" font-size="66" font-weight="700" letter-spacing="-4.2" textLength="105.318" lengthAdjust="spacingAndGlyphs">Joe</text>
+<text x="40" y="140" fill="#12141A" font-size="66" font-weight="700" letter-spacing="-4.2" textLength="279.126" lengthAdjust="spacingAndGlyphs">McMahon</text>
+<text x="44" y="176" fill="#2049E9" font-size="20" font-weight="700" letter-spacing="-0.8" textLength="162.8" lengthAdjust="spacingAndGlyphs">Software Engineer</text>
+</g>
+<path d="M44 205 L568 205" stroke="#12141A" stroke-width="1.5" fill="none"/>
+<g role="group" aria-label="Experience">
+<text x="44" y="233" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="74.272" lengthAdjust="spacingAndGlyphs">EXPERIENCE</text>
+<text x="44" y="264" fill="#12141A" font-size="20.5" font-weight="700" letter-spacing="-0.75" textLength="227.266" lengthAdjust="spacingAndGlyphs">Application development</text>
+<text x="44" y="284" fill="#12141A" font-size="12.8" font-weight="700" letter-spacing="-0.22" textLength="157.103" lengthAdjust="spacingAndGlyphs">Web and desktop software</text>
+<text x="44" y="302" fill="#596073" font-size="11.3" font-weight="400" letter-spacing="0" textLength="92.954" lengthAdjust="spacingAndGlyphs">Software Engineer</text>
+<text x="44" y="330" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="280.118" lengthAdjust="spacingAndGlyphs">I build tools for people who need to make sense of busy</text>
+<text x="44" y="345.8" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="320.445" lengthAdjust="spacingAndGlyphs">schedules and shared information. My favorite problems involve</text>
+<text x="44" y="361.6" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="316.075" lengthAdjust="spacingAndGlyphs">figuring out what belongs on the screen and what can wait until</text>
+<text x="44" y="377.4" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="101.56" lengthAdjust="spacingAndGlyphs">someone asks for it.</text>
+<text x="44" y="414" fill="#12141A" font-size="14.2" font-weight="700" letter-spacing="-0.37" textLength="112.835" lengthAdjust="spacingAndGlyphs">Shared calendars</text>
+<text x="44" y="434" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="305.326" lengthAdjust="spacingAndGlyphs">Created a shared calendar for a group of community studios.</text>
+<text x="44" y="449.8" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="290.163" lengthAdjust="spacingAndGlyphs">Visitors could compare rooms, check open time slots, and</text>
+<text x="44" y="465.6" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="287.03" lengthAdjust="spacingAndGlyphs">reserve a space without waiting for someone to reply to a</text>
+<text x="44" y="481.4" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="49.202" lengthAdjust="spacingAndGlyphs">message.</text>
+<text x="44" y="514" fill="#12141A" font-size="14.2" font-weight="700" letter-spacing="-0.37" textLength="83.941" lengthAdjust="spacingAndGlyphs">Reading lists</text>
+<text x="44" y="534" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="316.063" lengthAdjust="spacingAndGlyphs">Built a reading list that keeps a bookmark and a short note with</text>
+<text x="44" y="549.8" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="314.179" lengthAdjust="spacingAndGlyphs">each title. Readers could return to the last passage they saved</text>
+<text x="44" y="565.6" fill="#39404F" font-size="11.35" font-weight="400" letter-spacing="0" textLength="93.376" lengthAdjust="spacingAndGlyphs">on another device.</text>
+</g>
+<g role="group" aria-label="Contact and links">
+<text x="399" y="233" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="55.067" lengthAdjust="spacingAndGlyphs">CONTACT</text>
+<text x="399" y="262" fill="#12141A" font-size="11.7" font-weight="700" letter-spacing="-0.15" textLength="136.847" lengthAdjust="spacingAndGlyphs">San Francisco, California</text>
+<a href="https://github.com/jlmcm" target="_blank" rel="noopener noreferrer">
+<text x="399" y="282" fill="#2049E9" font-size="11.5" font-weight="400" letter-spacing="0" textLength="89.459" lengthAdjust="spacingAndGlyphs">github.com/jlmcm</text>
+</a>
+<a href="https://jlmcm.github.io/JoesPortfolioWebsite/" target="_blank" rel="noopener noreferrer">
+<text x="399" y="302" fill="#2049E9" font-size="11.5" font-weight="400" letter-spacing="0" textLength="84.364" lengthAdjust="spacingAndGlyphs">Portfolio website</text>
+</a>
+</g>
+<path d="M399 326 L568 326" stroke="#CED4DF" stroke-width="0.9" fill="none"/>
+<g role="group" aria-label="Technical skills">
+<text x="399" y="352" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="113.143" lengthAdjust="spacingAndGlyphs">TECHNICAL SKILLS</text>
+<text x="399" y="382" fill="#12141A" font-size="12.5" font-weight="700" letter-spacing="-0.28" textLength="142.477" lengthAdjust="spacingAndGlyphs">Application development</text>
+<text x="399" y="398.5" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="64.447" lengthAdjust="spacingAndGlyphs">C# and .NET</text>
+<text x="399" y="415" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="105.947" lengthAdjust="spacingAndGlyphs">Blazor WebAssembly</text>
+<text x="399" y="431.5" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="122.07" lengthAdjust="spacingAndGlyphs">ASP.NET Core Web API</text>
+<text x="399" y="448" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="117.722" lengthAdjust="spacingAndGlyphs">JavaScript, HTML, CSS</text>
+<text x="399" y="477" fill="#12141A" font-size="12.5" font-weight="700" letter-spacing="-0.28" textLength="26.248" lengthAdjust="spacingAndGlyphs">Data</text>
+<text x="399" y="493.5" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="117.131" lengthAdjust="spacingAndGlyphs">SQL Server and SQLite</text>
+<text x="399" y="510" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="113.998" lengthAdjust="spacingAndGlyphs">Entity Framework Core</text>
+<text x="399" y="526.5" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="99.135" lengthAdjust="spacingAndGlyphs">Microsoft Dataverse</text>
+<text x="399" y="555" fill="#12141A" font-size="12.5" font-weight="700" letter-spacing="-0.28" textLength="111.635" lengthAdjust="spacingAndGlyphs">Microsoft platforms</text>
+<text x="399" y="571.5" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="167.328" lengthAdjust="spacingAndGlyphs">Power Apps and Power Automate</text>
+<text x="399" y="588" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="155.554" lengthAdjust="spacingAndGlyphs">Power BI, Microsoft 365, Intune</text>
+</g>
+<path d="M44 614 L568 614" stroke="#12141A" stroke-width="1.2" fill="none"/>
+<g role="group" aria-label="Personal projects">
+<text x="44" y="641" fill="#2049E9" font-size="9.4" font-weight="700" letter-spacing="1.52" textLength="129.826" lengthAdjust="spacingAndGlyphs">PERSONAL PROJECTS</text>
+<text x="44" y="670" fill="#12141A" font-size="16" font-weight="700" letter-spacing="-0.5" textLength="75.516" lengthAdjust="spacingAndGlyphs">Fieldnotes</text>
+<text x="320" y="670" fill="#12141A" font-size="16" font-weight="700" letter-spacing="-0.5" textLength="83.896" lengthAdjust="spacingAndGlyphs">Color study</text>
+<text x="44" y="690" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="231.173" lengthAdjust="spacingAndGlyphs">A desktop text editor with detachable tabs. Pull</text>
+<text x="44" y="705.3" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="233.024" lengthAdjust="spacingAndGlyphs">a note into a separate window to compare files,</text>
+<text x="44" y="720.6" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="136.353" lengthAdjust="spacingAndGlyphs">then drag it back into place.</text>
+<text x="320" y="690" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="233.013" lengthAdjust="spacingAndGlyphs">A color picker that shows how the same palette</text>
+<text x="320" y="705.3" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="235.521" lengthAdjust="spacingAndGlyphs">looks on a screen, a poster, and a set of printed</text>
+<text x="320" y="720.6" fill="#39404F" font-size="11.15" font-weight="400" letter-spacing="0" textLength="32.224" lengthAdjust="spacingAndGlyphs">labels.</text>
+</g>
+<path d="M44 755 L568 755" stroke="#CED4DF" stroke-width="0.8" fill="none"/>
+<text x="44" y="746" fill="#596073" font-size="9.3" font-weight="700" letter-spacing="1.2" textLength="95.524" lengthAdjust="spacingAndGlyphs">SAMPLE RESUME</text>
+</svg>
+
+  </div>
+  <p class="mobile-access"><a href="./">Back home</a></p>
+</main>
+<script>
+const zoom=document.querySelector('.zoom'),sheet=document.querySelector('.document');
+function sizePaper(enlarge){
+  document.body.classList.toggle('enlarged',enlarge);
+  zoom.setAttribute('aria-pressed',String(enlarge));
+  zoom.title=enlarge?'Fit résumé to page':'Enlarge résumé';
+  zoom.setAttribute('aria-label',zoom.title);
+  sheet.scrollLeft=0;
+}
+zoom.addEventListener('click',()=>sizePaper(!document.body.classList.contains('enlarged')));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.body.classList.contains('enlarged'))sizePaper(false);
+});
+</script>
+</body>
+</html>
