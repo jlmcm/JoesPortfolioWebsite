@@ -34,11 +34,11 @@ a,button {-webkit-tap-highlight-color:transparent}
 .mark:hover svg {transform:rotate(-10deg) translateY(-2px)}
 nav {display:flex;gap:clamp(1.5rem,3.1vw,3.35rem);align-items:center;font-size:1.03rem;font-weight:530;letter-spacing:-.02em}
 nav a {position:relative;display:grid;align-items:center;min-height:44px}
-nav a:not(.github)::after {content:"";position:absolute;bottom:6px;height:1.5px;left:0;right:0;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .22s}
+nav a::after {content:"";position:absolute;bottom:6px;height:1.5px;left:0;right:0;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .22s}
 nav a[aria-current]::after, nav a:hover::after {transform:scaleX(1)}
-nav .github {width:28px;justify-items:center}
-.github svg {width:24px;height:24px}
-.github:hover {color:#595965}
+
+
+
 #home {position:absolute;inset:0;overflow:hidden;width:100%;height:100vh;height:100dvh;user-select:none;-webkit-user-select:none;isolation:isolate}
 .intro {position:absolute;inset:0;display:grid;align-content:center;justify-items:center;pointer-events:none;padding-bottom:1vh}
 h1,.page h2 {font-family:"Segoe UI Variable Display","Helvetica Neue",Arial,sans-serif;font-weight:680;letter-spacing:-.055em;line-height:1.04}
@@ -82,8 +82,8 @@ h1 span,.subtitle span {display:inline-block;position:relative}
   nav {font-size:clamp(.875rem,3.7vw,1rem);gap:clamp(.81rem,4.55vw,1.7rem)}
   .mark {width:36px}
   .mark svg {width:34px}
-  .github svg {width:21px;height:21px}
-  nav .github {width:23px}
+
+
   h1 {font-size:12.8vw}
   .subtitle {font-size:clamp(1rem,4.65vw,1.4rem);margin-top:.65rem}
   .hint,.reset {bottom:max(1.7vh,env(safe-area-inset-bottom));font-size:.89rem}
@@ -104,7 +104,7 @@ h1 span,.subtitle span {display:inline-block;position:relative}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
-@media(max-width:740px){nav{gap:clamp(.57rem,3vw,1.4rem);font-size:clamp(.825rem,3.55vw,1rem)}}@media(max-width:385px){:root{--edge:3.75vw}nav{gap:2.6vw}.mast .mark,.mast .mark svg{width:30px}nav .github,nav .github svg{width:19px}}@media(max-width:342px){nav{gap:2.4vw;font-size:.80rem}.mast .mark,.mast .mark svg{width:26px}}
+@media(max-width:740px){nav{gap:clamp(.57rem,3vw,1.4rem);font-size:clamp(.825rem,3.55vw,1rem)}}@media(max-width:385px){:root{--edge:3.75vw}nav{gap:2.6vw}.mast .mark,.mast .mark svg{width:30px}}@media(max-width:342px){nav{gap:2.4vw;font-size:.80rem}.mast .mark,.mast .mark svg{width:26px}}
 </style>
 </head>
 <body>
@@ -118,9 +118,7 @@ h1 span,.subtitle span {display:inline-block;position:relative}
   </a>
   <nav aria-label="Main">
     <a href="#about">About</a><a href="#projects">Projects</a>
-    <a href="game.html">Game</a><a href="chat.html">Chat</a><a class="github" href="https://github.com/jlmcm" aria-label="Joe on GitHub" target="_blank" rel="noopener noreferrer">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.79 23.39c.6.1.82-.26.82-.58l-.02-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.09-.73.09-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.77.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22l-.01 3.3c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z"/></svg>
-    </a>
+    <a href="game.html">Game</a><a href="chat.html">Chat</a>
   </nav>
 </header>
 <main>
@@ -157,7 +155,7 @@ h1 span,.subtitle span {display:inline-block;position:relative}
       <p>Nine little 3D cats with different expressions. Each cat is drawn in the browser. Drag one by an ear, toss it across the page, or bump it into the letters of my name.</p>
       <p class="tools">JavaScript, WebGL, and Canvas</p>
     </article>
-    <footer><a href="https://github.com/jlmcm" rel="noopener noreferrer" target="_blank">GitHub profile</a><a href="#home">Back home</a></footer>
+    <footer><a href="#home">Back home</a></footer>
   </section>
 </main>
 <script>
