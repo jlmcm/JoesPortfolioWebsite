@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="Joe McMahon’s portfolio. Software projects, playful interactions, and nine little 3D cats.">
 <meta name="author" content="Joe McMahon">
-<title>Joe McMahon · Software Engineer</title>
+<title>Blob Cats · Joes Fat Stacks</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M3 27 Q3 20 7 14L8 5Q8 1 12 4L17 8Q22 7 27 8L33 4Q36 2 36 6L37 15Q42 24 40 31Q38 40 22 40Q3 40 3 27'/%3E%3Cg fill='white'%3E%3Ccircle cx='15' cy='20' r='3.7'/%3E%3Ccircle cx='29' cy='20' r='3.7'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 :root{
@@ -109,7 +109,7 @@ h1 span,.subtitle span {display:inline-block;position:relative}
 </head>
 <body>
 <header class="mast">
-  <a class="mark" href="#home" aria-label="Joe McMahon home">
+  <a class="mark" href="#home" aria-label="Blob Cats home">
     <svg viewBox="0 0 44 44" fill="currentColor" aria-hidden="true">
       <path d="M2.2 27.3c0-4.6 1.7-9.2 3.7-13.2L7.2 5.5C7.6 2.8 9 2 11.1 3.4l6 4a31 31 0 0 1 10.4 0l5.7-4c2-1.4 3.5-.5 3.9 2.1l1.4 9.3c1.8 4.1 3.3 8.2 3.3 12.9 0 9-7.1 12.3-19.9 12.3C9.4 40 2.2 36 2.2 27.3Z"/>
       <g fill="#fff"><ellipse cx="14.5" cy="20.3" rx="4.4" ry="4.75"/><ellipse cx="29.6" cy="20.3" rx="4.4" ry="4.75"/></g>
@@ -126,8 +126,8 @@ h1 span,.subtitle span {display:inline-block;position:relative}
 <main>
   <section id="home" aria-label="Home">
     <div class="intro">
-      <h1 aria-label="Joe McMahon">Joe McMahon</h1>
-      <p class="subtitle">Software Engineer</p>
+      <h1>Blob Cats</h1>
+      <p class="subtitle">A Joes Fat Stacks product</p>
     </div>
     <div id="field" role="group" aria-label="Blob Cats" aria-describedby="instructions"></div>
     <canvas id="render" aria-hidden="true"></canvas>
@@ -961,7 +961,7 @@ function launch(){
       if(link.hash==='#'+active.id)link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
-    document.title=active===home?'Joe McMahon · Software Engineer':active.querySelector('h2').textContent+' · Joe McMahon';
+    document.title=active===home?'Blob Cats · Joes Fat Stacks':active.querySelector('h2').textContent+' · Joe McMahon';
     if(active===home)layout();
     else if(!initial)active.querySelector('h2').focus({preventScroll:true});
     window.scrollTo(0,0);
