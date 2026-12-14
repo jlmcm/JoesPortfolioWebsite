@@ -45,7 +45,7 @@ h1,.page h2 {font-family:"Segoe UI Variable Display","Helvetica Neue",Arial,sans
 h1 {font-size:min(8.6vw,14.4vh,10.5rem);white-space:nowrap;color:#131315;padding-right:.07em}
 h1 span,.subtitle span {display:inline-block;position:relative}
 .space {width:.253em}
-.subtitle {max-width:min(88vw,42rem);text-align:center;text-wrap:balance;color:var(--secondary);font-size:clamp(1.13rem,min(1.8vw,3vh),2rem);letter-spacing:-.031em;margin-top:clamp(.8rem,2vh,1.7rem);font-weight:430;line-height:1.3}
+.subtitle {color:var(--secondary);font-size:clamp(1.13rem,min(1.8vw,3vh),2rem);letter-spacing:-.031em;margin-top:clamp(.8rem,2vh,1.7rem);font-weight:430;line-height:1.3}
 #field,#render {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #field {z-index:1}
 #render {z-index:2}
@@ -124,8 +124,8 @@ h1 span,.subtitle span {display:inline-block;position:relative}
 <main>
   <section id="home" aria-label="Home">
     <div class="intro">
-      <h1 aria-label="Blob Cats">Blob Cats</h1>
-      <p class="subtitle">A product of Joes Fat Stacks, a highly successful Bay Area crypto startup led by CEO Joe McMahon.</p>
+      <h1>Blob Cats</h1>
+      <p class="subtitle">A Joes Fat Stacks product</p>
     </div>
     <div id="field" role="group" aria-label="Blob Cats" aria-describedby="instructions"></div>
     <canvas id="render" aria-hidden="true"></canvas>
@@ -743,8 +743,7 @@ function launch(){
   }
   function measure(){
     world.letters=[];
-    const gap=titleText.indexOf(' ');
-    world.words=gap>0?[word(glyphs.slice(0,gap)),word(glyphs.slice(gap+1)),word([role])]:[word(glyphs),word([role])];
+    world.words=[word(glyphs.slice(0,3)),word(glyphs.slice(4)),word([role])];
   }
   function fallback(){
     engine=null;stage.hidden=true;
