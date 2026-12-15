@@ -587,9 +587,9 @@ function decor(x){
 }
 function livingRoom(travel){
   rect(0,0,W,H,grad(0,H,'#f5dab6','#fff1d4','#ffdfbd'));
-  for(let x=-(travel*.12%33);x<W;x+=33)rect(x,0,2,392,'#b77b440b');
+  for(let x=-(travel%33);x<W;x+=33)rect(x,0,2,392,'#b77b440b');
   rect(0,371,W,22,grad(371,22,'#fff3db00','#fff3dbb5'));
-  for(let x=-(travel*.18%754)-754;x<W;x+=754){windowView(x+69);decor(x+399)}
+  for(let x=-(travel%754)-754;x<W;x+=754){windowView(x+69);decor(x+399)}
   rect(0,389,W,80,grad(390,70,'#df996c','#f3b47c','#ffc288'));
   for(let x=-(travel%168)-168;x<W;x+=168)line(x+62,404,x+20,455,1,'#a55c3327');
   for(let x=-(travel%581);x<W+160;x+=581){oval(x,430,139,15,'#be645436');oval(x,428,135,14,'#d87557');oval(x,428,122,10,'#ffcf88');oval(x,428,109,7,'#f59669')}
@@ -635,11 +635,11 @@ function tiledFloor(travel,colors){
 function kitchen(travel){
   rect(0,0,W,H,grad(0,460,'#d7efdf','#fbf7d7'));
   rect(0,174,W,145,'#f9eed6');
-  for(let x=-(travel*.22%36)-36;x<W;x+=36){
+  for(let x=-(travel%36)-36;x<W;x+=36){
     line(x,174,x,319,1,'#adbcac');
   }
   for(let y=174;y<=320;y+=29)line(0,y,W,y,1,'#adbcac');
-  for(let x=-(travel*.25%560)-560;x<W;x+=560){
+  for(let x=-(travel%560)-560;x<W;x+=560){
     windowView(x+30);
     rect(x+285,63,219,103,'#6c9d89',11);
     for(let i=0;i<3;i++){
@@ -652,22 +652,22 @@ function kitchen(travel){
   tiledFloor(travel,['#ece2c6','#80a494','#fff4dc']);
 }
 function backyard(travel){
-  rect(0,0,W,H,grad(0,390,'#83cdeb','#d2f0e9','#fff3bf'));oval(W*.72,91,37,37,'#fff3a3');
-  for(let x=-(travel*.12%440)-440;x<W+140;x+=440){
+  rect(0,0,W,H,grad(0,390,'#83cdeb','#d2f0e9','#fff3bf'));oval(810-travel,91,37,37,'#fff3a3');
+  for(let x=-(travel%440)-440;x<W+140;x+=440){
     oval(x+90,98,64,11,'#f9ffff');oval(x+85,89,25,18,'#f9ffff');oval(x+119,94,25,13,'#f9ffff');
     oval(x+100,277,183,120,'#89bd87');oval(x+337,292,169,130,'#79af82');
   }
   rect(0,276,W,112,'#d4a473');rect(0,288,W,8,'#f7d29f');rect(0,352,W,7,'#f7d29f');
-  for(let x=-(travel*.33%38)-38;x<W;x+=38)rect(x,267,33,118,'#e9bd8a',6);
+  for(let x=-(travel%38)-38;x<W;x+=38)rect(x,267,33,118,'#e9bd8a',6);
   rect(0,378,W,82,grad(378,82,'#79b273','#a8cd76','#72a768'));
-  for(let x=-(travel*.55%180)-180;x<W+60;x+=180){
+  for(let x=-(travel%180)-180;x<W+60;x+=180){
     oval(x+71,426,59,12,'#d4d8aa');oval(x+84,422,41,8,'#e4e5ba');
     for(const dx of [0,127,153]){line(x+dx,397,x+dx+3,386,2,'#437955');oval(x+dx+3,385,4,4,'#fff3ae')}
   }
 }
 function bedroom(travel){
   rect(0,0,W,H,grad(0,460,'#dddef0','#fce7e0'));
-  for(let x=-(travel*.18%510)-510;x<W;x+=510){
+  for(let x=-(travel%510)-510;x<W;x+=510){
     for(const dx of [0,42,84,126])oval(x+dx,224+(dx%3)*12,1.7,1.7,'#b4a8ca');
     rect(x+35,102,142,116,'#f4efd9',9);rect(x+44,111,124,98,'#8c97bf',4);oval(x+127,145,17,17,'#fff2ba');oval(x+135,140,15,15,'#8c97bf');
     for(const [dx,y] of [[63,129],[85,160],[146,165],[74,190]])oval(x+dx,y,2.5,2.5,'#fff5c9');
@@ -684,7 +684,7 @@ function scenery(st){
   const origin=st.distance-st.x;
   let area=roomAt(st,origin-feather);
   // Draw the outgoing room through the seam, then feather the incoming one over it.
-  backdrops[area.id](st.distance-area.start);
+  backdrops[area.id](origin-area.start);
   while(area.end-origin-feather<W){
     const boundary=area.end-origin;
     area=roomAt(st,area.end);
@@ -695,7 +695,7 @@ function scenery(st){
     try{
       ctx.clearRect(0,0,W,H);
       ctx.save();ctx.beginPath();ctx.rect(from,0,to-from,H);ctx.clip();
-      backdrops[area.id](st.distance-area.start);
+      backdrops[area.id](origin-area.start);
       const mask=ctx.createLinearGradient(boundary-feather,0,boundary+feather,0);
       mask.addColorStop(0,'#0000');mask.addColorStop(1,'#000');
       ctx.globalCompositeOperation='destination-in';
