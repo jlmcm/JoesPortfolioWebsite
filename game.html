@@ -513,7 +513,9 @@ function software(canvas){
 
 // The playfield uses a 460-unit height so jump timing stays constant across screens.
 const H=460,floor=410;
-const room=document.getElementById('room'),scene=document.getElementById('scene'),ctx=scene.getContext('2d');
+const room=document.getElementById('room'),scene=document.getElementById('scene');
+const sceneCtx=scene.getContext('2d'),blendCanvas=document.createElement('canvas'),blendCtx=blendCanvas.getContext('2d');
+let ctx=sceneCtx;
 let W=1080,unit=1;
 const roomLabel=document.getElementById('location');
 function rect(x,y,w,h,c,r=0){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
@@ -586,51 +588,39 @@ function decor(x){
 function livingRoom(travel){
   rect(0,0,W,H,grad(0,H,'#f5dab6','#fff1d4','#ffdfbd'));
   for(let x=-(travel*.12%33);x<W;x+=33)rect(x,0,2,392,'#b77b440b');
-  rect(0,377,W,20,'#ffc09b');rect(0,375,W,13,'#fff3db');
+  rect(0,371,W,22,grad(371,22,'#fff3db00','#fff3dbb5'));
   for(let x=-(travel*.18%754)-754;x<W;x+=754){windowView(x+69);decor(x+399)}
   rect(0,389,W,80,grad(390,70,'#df996c','#f3b47c','#ffc288'));
-  line(0,411,W,411,1.5,'#a85b423f');line(0,442,W,442,1.4,'#a85b423f');
-  for(let x=-(travel%168)-168;x<W;x+=168){line(x,390,x-33,410,1.5,'#bf664334');line(x+68,412,x+40,441,1.5,'#bf664334');line(x+6,444,x-6,460,1.5,'#bf664334')}
+  for(let x=-(travel%168)-168;x<W;x+=168)line(x+62,404,x+20,455,1,'#a55c3327');
   for(let x=-(travel%581);x<W+160;x+=581){oval(x,430,139,15,'#be645436');oval(x,428,135,14,'#d87557');oval(x,428,122,10,'#ffcf88');oval(x,428,109,7,'#f59669')}
 }
 const route=[
-  {id:'living',name:'Living room',length:2000},
-  {id:'kitchen',name:'Kitchen',length:1850,exit:'window'},
-  {id:'yard',name:'Backyard',length:1000},
-  {id:'bedroom',name:'Bedroom',length:1850}
+  {id:'living',name:'Living room'},
+  {id:'kitchen',name:'Kitchen',exit:'window'},
+  {id:'yard',name:'Backyard'},
+  {id:'bedroom',name:'Bedroom'}
 ];
-const routeLength=route.reduce((length,r)=>length+r.length,0);
-function roomAt(position){
-  const lap=Math.floor(position/routeLength);
-  let start=lap*routeLength;
-  for(const room of route){
-    const end=start+room.length;
-    if(position<end)return {id:room.id,name:room.name,start,end,exit:room.exit};
-    start=end;
-  }
-  return {id:route[0].id,name:route[0].name,start,end:start+route[0].length};
+const pointsPerRoom=10;
+function roomAt(st,position){
+  let i=0;
+  while(i<st.portals.length&&position>=st.portals[i].position)i++;
+  return {...route[i%route.length],start:i?st.portals[i-1].position:0,end:st.portals[i]?.position??Infinity};
 }
 const portalHalf=30;
 function opening(area){
   return area.exit==='window'?{top:132,bottom:360,window:true}:{top:210,bottom:floor,window:false};
 }
-function drawOpening(x,area){
-  const gate=opening(area),left=x-portalHalf,w=portalHalf*2;
-  rect(left,0,w,gate.top,'#d9ae8c');
-  rect(left+5,0,w-10,gate.top,'#f3d4aa');
-  rect(left-7,gate.top-15,w+14,15,'#825247',4);
-  rect(left-4,gate.top-12,w+8,6,'#f4d6ad',3);
-  // Slim jamb lines frame the open passage without covering the view beyond it.
-  line(left+2,gate.top,left+2,gate.bottom,2,'#fff0c2');
-  line(left+w-2,gate.top,left+w-2,gate.bottom,2,'#8d6254');
+function drawOpening(x,portal){
+  const gate=opening(portal),left=x-portalHalf,w=portalHalf*2;
+  const frame=ctx.createLinearGradient(left,0,left+w,0);
+  frame.addColorStop(0,'#9a624800');frame.addColorStop(.18,'#bd8868e8');frame.addColorStop(.54,'#f1d2a8');frame.addColorStop(.85,'#b17a5fe8');frame.addColorStop(1,'#9a624800');
+  rect(left,0,w,gate.top,frame);
+  rect(left+4,gate.top-13,w-8,13,'#9b6953',4);
+  rect(left+6,gate.top-12,w-12,4,'#efd1ad',2);
   if(gate.window){
-    rect(left,gate.bottom,w,floor-gate.bottom,'#ce9d77');
-    rect(left+6,gate.bottom+8,w-12,floor-gate.bottom-8,'#edbd95');
-    rect(left-8,gate.bottom,w+16,10,'#765344',4);
-    rect(left-7,gate.bottom+1,w+14,4,'#f8daab',2);
-  }else{
-    polygon([[left,410],[left+w,410],[left+w+14,424],[left-14,424]],'#ae7b5b');
-    line(left,410,left+w,410,2,'#ffe6ae');
+    rect(left,gate.bottom,w,floor-gate.bottom,frame);
+    rect(left+1,gate.bottom,w-2,9,'#b47b5a',4);
+    rect(left+3,gate.bottom,w-6,3,'#f6dab1',2);
   }
 }
 function tiledFloor(travel,colors){
@@ -685,29 +675,41 @@ function bedroom(travel){
     rect(x+247,287,78,29,'#fff4e9',10);rect(x+329,287,76,29,'#fff4e9',10);
     rect(x+222,325,251,50,'#a0a8d1',12);rect(x+222,330,251,9,'#c1c7e5',5);
   }
-  rect(0,378,W,13,'#f9e6dd');rect(0,390,W,70,grad(390,70,'#b28c9b','#d8b1ae'));
+  rect(0,375,W,18,grad(375,18,'#f9e6dd00','#e7c7c8'));rect(0,390,W,70,grad(390,70,'#cfaaa8','#d8b1ae'));
   for(let x=-(travel%386)-386;x<W+150;x+=386){oval(x,427,144,18,'#9f85b0');oval(x,425,125,12,'#c1acd1')}
 }
 const backdrops={living:livingRoom,kitchen,yard:backyard,bedroom};
+const feather=72;
 function scenery(st){
   const origin=st.distance-st.x;
-  let position=max(0,origin);
-  // Clip neighboring scenes at their doorway so they scroll into view together.
-  while(position<origin+W){
-    const area=roomAt(position);
-    const left=position===0?0:max(0,area.start-origin);
-    const right=min(W,area.end-origin);
-    ctx.save();ctx.beginPath();ctx.rect(left,0,right-left,H);ctx.clip();
-    backdrops[area.id](st.distance-area.start);
-    ctx.restore();
-    position=area.end;
+  let area=roomAt(st,origin-feather);
+  // Draw the outgoing room through the seam, then feather the incoming one over it.
+  backdrops[area.id](st.distance-area.start);
+  while(area.end-origin-feather<W){
+    const boundary=area.end-origin;
+    area=roomAt(st,area.end);
+    const from=max(0,boundary-feather);
+    const to=min(W,area.end-origin+feather);
+    if(to<=from)continue;
+    ctx=blendCtx;
+    try{
+      ctx.clearRect(0,0,W,H);
+      ctx.save();ctx.beginPath();ctx.rect(from,0,to-from,H);ctx.clip();
+      backdrops[area.id](st.distance-area.start);
+      const mask=ctx.createLinearGradient(boundary-feather,0,boundary+feather,0);
+      mask.addColorStop(0,'#0000');mask.addColorStop(1,'#000');
+      ctx.globalCompositeOperation='destination-in';
+      ctx.fillStyle=mask;ctx.fillRect(from,0,to-from,H);
+      ctx.restore();
+    }finally{ctx=sceneCtx}
+    ctx.drawImage(blendCanvas,0,0,W,H);
   }
-  let area=roomAt(max(0,origin-portalHalf-8));
-  while(area.end-origin<W+portalHalf+8){
-    drawOpening(area.end-origin,area);
-    area=roomAt(area.end);
+  for(const portal of st.portals){
+    const x=portal.position-origin;
+    if(x>W+portalHalf)break;
+    if(x>=-portalHalf)drawOpening(x,portal);
   }
-  const name=roomAt(st.distance).name;
+  const name=roomAt(st,st.distance).name;
   if(roomLabel.textContent!==name)roomLabel.textContent=name;
 }
 function lamp(o){
@@ -774,7 +776,7 @@ try{high=Number(localStorage.getItem('joemcmahon.hop.best'))||0}catch{}
 bestText.textContent=high;
 function makeCourse(width){
   const x=min(189,width*.234);
-  return {x,y:floor,dy:0,distance:0,points:0,items:[],speed:192,next:x+min(350,width*.55),serial:0,on:0,done:false,hit:''};
+  return {x,y:floor,dy:0,distance:0,points:0,items:[],portals:[],speed:192,next:x+min(350,width*.55),serial:0,on:0,done:false,hit:''};
 }
 const profiles={
   chair:{height:[59,73],width:[103,123],clearance:[194,216]},
@@ -784,22 +786,25 @@ const profiles={
 function extendCourse(st,limit,random=Math.random){
   const between=([lo,hi])=>lo+(hi-lo)*random();
   while(st.next<limit+440){
-    const n=st.serial,first=n===0;
-    const position=st.distance+st.next-st.x;
-    const area=roomAt(position),outside=area.id==='yard';
-    if(area.end-position<290){st.next+=area.end-position+160;continue}
-    if(!first&&position-area.start<160){st.next+=area.start+160-position+.01;continue}
-    st.serial++;
+    const n=st.serial++,first=n===0;
+    const area=route[Math.floor(n/pointsPerRoom)%route.length],outside=area.id==='yard';
     const kinds=['chair','chair','table','table','dresser'].filter(k=>k!==st.lastKind);
     const kind=outside?'table':first?'chair':kinds[Math.floor(random()*kinds.length)];
     const profile=profiles[kind];
     const y=floor-(outside?between([56,78]):first?62:between(profile.height));
     const w=first?112:between(profile.width);
     const lamp=outside?0:first?y-204:random()<.8?y-between(profile.clearance):0;
-    st.items.push({x:st.next,y,w,kind,lamp,id:n,room:area.id,counted:false});
+    const milestone=(n+1)%pointsPerRoom===0;
+    st.items.push({x:st.next,y,w,kind,lamp,id:n,room:area.id,milestone,counted:false});
     st.lastKind=kind;
-    const pace=min(302,192+4*n);
-    st.next+=w+pace*between([.68,1.24])+38;
+    if(milestone){
+      const runway=w+157;
+      st.portals.push({position:st.distance+st.next-st.x+runway,exit:area.exit});
+      st.next+=runway+165;
+    }else{
+      const pace=min(302,192+4*n);
+      st.next+=w+pace*between(outside?[.52,.8]:[.68,1.24])+38;
+    }
   }
 }
 function jump(st){
@@ -814,8 +819,8 @@ function advanceCourse(st,dt,width){
   st.dy+=1160*dt;
   st.y+=st.dy*dt;
   if(st.y<54){st.y=54;st.dy=max(st.dy,0)}
-  const boundary=roomAt(max(0,previousDistance-portalHalf-18));
-  if(st.distance+portalHalf+18>=boundary.end&&previousDistance-portalHalf-18<boundary.end){
+  const boundary=st.portals.find(p=>p.position>=previousDistance-portalHalf-18);
+  if(boundary&&st.distance+portalHalf+18>=boundary.position){
     const gate=opening(boundary);
     if(min(before,st.y)-44<gate.top||max(before,st.y)>gate.bottom+3){
       st.done=true;st.hit=gate.window?'Window frame':'Door frame';return;
@@ -842,10 +847,11 @@ function advanceCourse(st,dt,width){
       if(before<=o.y+6&&st.y>=o.y&&st.dy>=0){surface=o.y;platform=o.id+1}
       else if(st.y>o.y+6){st.done=true;st.hit='Furniture';break}
     }
-    if(!o.counted&&left>o.x+o.w){
+    if(!o.milestone&&!o.counted&&left>o.x+o.w){
       o.counted=true;st.points++;
     }
   }
+  if(!st.done&&boundary&&previousDistance<boundary.position&&st.distance>=boundary.position)st.points++;
   st.on=-1;
   if(st.y>=surface&&!st.done){st.y=surface;st.dy=0;st.on=platform}
   while(st.items.length&&st.items[0].x+st.items[0].w<-60)st.items.shift();
@@ -886,7 +892,9 @@ function resizeGame(){
   if(!width||!height)return;
   unit=height/H;W=width/unit;
   scene.width=Math.round(width*dpr);scene.height=Math.round(height*dpr);
-  ctx.setTransform(scene.width/W,0,0,scene.height/H,0,0);
+  sceneCtx.setTransform(scene.width/W,0,0,scene.height/H,0,0);
+  blendCanvas.width=scene.width;blendCanvas.height=scene.height;
+  blendCtx.setTransform(scene.width/W,0,0,scene.height/H,0,0);
   const size=document.querySelector('#player').style;
   size.width=size.height=90*unit+'px';
   visual.resize(182,182);
