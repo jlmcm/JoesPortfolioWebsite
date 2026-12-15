@@ -55,7 +55,7 @@ h1 {font:690 clamp(2rem,4.5vw,3.9rem)/1 'Segoe UI Variable Display','Helvetica N
 #player {inset:auto;left:0;top:0;transform-origin:50% 50%}
 #banner {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.15rem;pointer-events:none}
 #banner:not(.intro) {background:#121b2d4a;backdrop-filter:blur(3px)}
-.location {position:absolute;z-index:1;top:.65rem;left:.7rem;padding:.28rem .6rem;border-radius:99px;background:#fffaf1e8;color:#614537;font-size:.75rem;font-weight:700;pointer-events:none}
+.leaderboard {padding:1rem 0;border-top:1px solid #eadcda;color:#433740}.leaderboard h2{font-size:1.25rem;margin:0 0 .3rem}.leaderboard p{margin:.4rem 0}.leaderboard ol{padding-left:1.4rem}.leaderboard input,.leaderboard button{font:inherit;border:1px solid #dec9c3;border-radius:9px;padding:.55rem .8rem;background:white;color:inherit}.leaderboard label{display:inline-block;margin-right:.4rem}.leaderboard button:disabled{opacity:.62;cursor:default}.leaderboard button:not(:disabled):hover{background:#fff1e8}.location {position:absolute;z-index:1;top:.65rem;left:.7rem;padding:.28rem .6rem;border-radius:99px;background:#fffaf1e8;color:#614537;font-size:.75rem;font-weight:700;pointer-events:none}
 #result {font-weight:660;color:white;line-height:.99;letter-spacing:-.052em;font-size:clamp(2rem,4.1vw,3.9rem);text-shadow:0 2px 12px #12111d46}
 #result:empty {display:none}
 #play {font-weight:610;font-size:1.15rem;padding:1rem 1.85rem;display:flex;gap:.68rem;align-items:center;justify-content:center;color:white;background:var(--ink);border-radius:3rem;pointer-events:auto;box-shadow:0 6px 16px #4126102b;transition:transform .2s}
@@ -122,9 +122,22 @@ h1 {font:690 clamp(2rem,4.5vw,3.9rem)/1 'Segoe UI Variable Display','Helvetica N
     <p id="how" class="instructions"><strong>Tap or press Space to hop.</strong> Hop again in midair.<br>Run through doorways and hop through the kitchen window. Dodge chair backs and lamps.</p>
     <div class="picker" role="group" aria-label="Choose a cat"></div>
   </div>
+<section class="leaderboard" id="leaderboard" hidden aria-label="Floppy Cat leaderboard">
+  <h2>Leaderboard</h2>
+  <p>Top 10 verified runs. Your personal best stays on this device; a nickname and score are public only if you post a ranked run.</p>
+  <button id="rankStart" type="button">Start ranked run</button>
+  <button id="rankRefresh" type="button">Refresh scores</button>
+  <form id="rankPost" hidden>
+    <label for="rankName">Public nickname</label><input id="rankName" required minlength="2" maxlength="16" autocomplete="off" placeholder="e.g. Poods">
+    <button id="rankSubmit" type="submit">Post this score</button>
+  </form>
+  <p id="rankMessage" role="status"></p>
+  <ol id="rankScores"></ol>
+</section>
 </main>
-<script>
-'use strict';
+<script type="module">
+import {floor,portalHalf,roomAt,opening,chairBack,makeCourse,extendCourse,jump,advanceCourse,VERSION,makeRanked,rankedHop,rankedStep} from './floppy-engine.mjs';
+import {leaderboardURL} from './leaderboard-config.mjs';
 const PI=Math.PI,TAU=2*PI,{abs,max,min,cos,sin,sqrt,hypot,pow,exp}=Math;
 const clamp=(x,a,b)=>max(a,min(x,b)),sat=x=>clamp(x,0,1),mix=(a,b,f)=>a+(b-a)*f;
 function smooth(a,b,x){let f=sat((x-a)/(b-a));return f*f*(3-2*f)}
@@ -512,7 +525,7 @@ function software(canvas){
 
 
 // The playfield uses a 460-unit height so jump timing stays constant across screens.
-const H=460,floor=410;
+const H=460;
 const room=document.getElementById('room'),scene=document.getElementById('scene');
 const sceneCtx=scene.getContext('2d'),blendCanvas=document.createElement('canvas'),blendCtx=blendCanvas.getContext('2d');
 let ctx=sceneCtx;
@@ -593,22 +606,6 @@ function livingRoom(travel){
   rect(0,389,W,80,grad(390,70,'#df996c','#f3b47c','#ffc288'));
   for(let x=-(travel%168)-168;x<W;x+=168)line(x+62,404,x+20,455,1,'#a55c3327');
   for(let x=-(travel%581);x<W+160;x+=581){oval(x,430,139,15,'#be645436');oval(x,428,135,14,'#d87557');oval(x,428,122,10,'#ffcf88');oval(x,428,109,7,'#f59669')}
-}
-const route=[
-  {id:'living',name:'Living room'},
-  {id:'kitchen',name:'Kitchen',exit:'window'},
-  {id:'yard',name:'Backyard'},
-  {id:'bedroom',name:'Bedroom'}
-];
-const pointsPerRoom=10;
-function roomAt(st,position){
-  let i=0;
-  while(i<st.portals.length&&position>=st.portals[i].position)i++;
-  return {...route[i%route.length],start:i?st.portals[i-1].position:0,end:st.portals[i]?.position??Infinity};
-}
-const portalHalf=30;
-function opening(area){
-  return area.exit==='window'?{top:132,bottom:360,window:true}:{top:210,bottom:floor,window:false};
 }
 function drawOpening(x,portal){
   const gate=opening(portal),left=x-portalHalf,w=portalHalf*2;
@@ -724,7 +721,6 @@ function lamp(o){
   rect(x-44,y-21,88,9,c,4.5);rect(x-41,y-15,82,3,'#71332d85',2);
   line(x-24,y-29,x-17,y-37,5,'#ffffff59');
 }
-function chairBack(o){return {left:o.x+o.w-27,right:o.x+o.w-5,top:o.y-72,bottom:o.y}}
 function furniture(o){
   const {x,y,w,kind}=o,h=floor-y;
   oval(x+w/2,floor+2,w*.59,7,'#79392649');
@@ -771,92 +767,9 @@ const playerCanvas=document.querySelector('#player');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const bodies=cats.map((c,i)=>actor(i));
 let current=0,visual,runner,mode='intro',soundOn=false,high=0,clock=0,step=0,previous=0,lastJump=-2,stopAt=-2;
-let audioContext;
+let audioContext, ranked=null, rankedTicket='', pendingRank=null;
 try{high=Number(localStorage.getItem('joemcmahon.hop.best'))||0}catch{}
 bestText.textContent=high;
-function makeCourse(width){
-  const x=min(189,width*.234);
-  return {x,y:floor,dy:0,distance:0,points:0,items:[],portals:[],speed:192,next:x+min(350,width*.55),serial:0,on:0,done:false,hit:''};
-}
-const profiles={
-  chair:{height:[59,73],width:[103,123],clearance:[194,216]},
-  table:{height:[76,96],width:[137,174],clearance:[161,194]},
-  dresser:{height:[94,110],width:[109,132],clearance:[169,198]}
-};
-function extendCourse(st,limit,random=Math.random){
-  const between=([lo,hi])=>lo+(hi-lo)*random();
-  while(st.next<limit+440){
-    const n=st.serial++,first=n===0;
-    const area=route[Math.floor(n/pointsPerRoom)%route.length],outside=area.id==='yard';
-    const kinds=['chair','chair','table','table','dresser'].filter(k=>k!==st.lastKind);
-    const kind=outside?'table':first?'chair':kinds[Math.floor(random()*kinds.length)];
-    const profile=profiles[kind];
-    const y=floor-(outside?between([56,78]):first?62:between(profile.height));
-    const w=first?112:between(profile.width);
-    const lamp=outside?0:first?y-204:random()<.8?y-between(profile.clearance):0;
-    const milestone=(n+1)%pointsPerRoom===0;
-    st.items.push({x:st.next,y,w,kind,lamp,id:n,room:area.id,milestone,counted:false});
-    st.lastKind=kind;
-    if(milestone){
-      const runway=w+157;
-      st.portals.push({position:st.distance+st.next-st.x+runway,exit:area.exit});
-      st.next+=runway+165;
-    }else{
-      const pace=min(302,192+4*n);
-      st.next+=w+pace*between(outside?[.52,.8]:[.68,1.24])+38;
-    }
-  }
-}
-function jump(st){
-  st.dy=st.on<0?-450:-480;st.on=-1;
-}
-function advanceCourse(st,dt,width){
-  st.speed=min(302,192+st.points*4);
-  const delta=st.speed*dt;
-  const previousDistance=st.distance;
-  st.distance+=delta;st.next-=delta;
-  const before=st.y;
-  st.dy+=1160*dt;
-  st.y+=st.dy*dt;
-  if(st.y<54){st.y=54;st.dy=max(st.dy,0)}
-  const boundary=st.portals.find(p=>p.position>=previousDistance-portalHalf-18);
-  if(boundary&&st.distance+portalHalf+18>=boundary.position){
-    const gate=opening(boundary);
-    if(min(before,st.y)-44<gate.top||max(before,st.y)>gate.bottom+3){
-      st.done=true;st.hit=gate.window?'Window frame':'Door frame';return;
-    }
-  }
-  let surface=floor,platform=0;
-  const left=st.x-18,right=st.x+18;
-  for(const o of st.items){
-    o.x-=delta;
-    if(o.kind==='chair'){
-      const back=chairBack(o);
-      // Use the visible back, not the full seat, as a solid obstacle.
-      if(right>back.left+3&&left<back.right-2&&max(before,st.y)>back.top+4&&min(before,st.y)-44<back.bottom){
-        st.done=true;st.hit='Chair back';break;
-      }
-    }
-    if(o.lamp){
-      const mid=o.x+.61*o.w;
-      const depth=o.lamp-(st.y-44);
-      const radius=depth<=0?0:depth<10?11:depth<=33?40:depth<50?31:8;
-      if(depth>0&&abs(st.x-mid)<radius+17){st.done=true;st.hit='Lamp';break}
-    }
-    if(right>o.x+3&&left<o.x+o.w-3){
-      if(before<=o.y+6&&st.y>=o.y&&st.dy>=0){surface=o.y;platform=o.id+1}
-      else if(st.y>o.y+6){st.done=true;st.hit='Furniture';break}
-    }
-    if(!o.milestone&&!o.counted&&left>o.x+o.w){
-      o.counted=true;st.points++;
-    }
-  }
-  if(!st.done&&boundary&&previousDistance<boundary.position&&st.distance>=boundary.position)st.points++;
-  st.on=-1;
-  if(st.y>=surface&&!st.done){st.y=surface;st.dy=0;st.on=platform}
-  while(st.items.length&&st.items[0].x+st.items[0].w<-60)st.items.shift();
-  if(!st.done)extendCourse(st,width);
-}
 function soundEffect(hz,seconds,endHz){
   if(!audioContext||!soundOn)return;
   const note=audioContext.createOscillator(),gain=audioContext.createGain(),t=audioContext.currentTime;
@@ -899,11 +812,11 @@ function resizeGame(){
   size.width=size.height=90*unit+'px';
   visual.resize(182,182);
   if(!runner||mode==='intro')runner=makeCourse(W);
-  else{
+  else if(!ranked){
     const x=makeCourse(W).x,shift=x-runner.x;
     runner.x=x;for(const o of runner.items)o.x+=shift;runner.next+=shift;
   }
-  extendCourse(runner,W);
+  if(!ranked)extendCourse(runner,W);
   draw(0);
 }
 function draw(dt){
@@ -939,10 +852,12 @@ function hop(){
   if(mode==='paused'){state('running');return}
   if(mode==='intro'||mode==='over'){
     if(performance.now()-stopAt<240&&mode==='over')return;
+    ranked=null;rankedTicket='';
     runner=makeCourse(W);extendCourse(runner,W);scoreText.textContent='0';state('running');
   }
-  if(clock-lastJump<.064&&runner.on===-1)return;
-  lastJump=clock;jump(runner);
+  if(ranked){if(!rankedHop(ranked))return;}
+  else{if(clock-lastJump<.064&&runner.on===-1)return;jump(runner);}
+  lastJump=clock;
   if(!reduced.matches)bodies[current].squish.v=2.4;
   soundEffect(335,.12,730);
 }
@@ -957,7 +872,7 @@ function tick(now){
   if(mode==='running'){
     step+=delta;
     const old=runner.points,on=runner.on;
-    while(step>=1/120&&!runner.done){advanceCourse(runner,1/120,W);step-=1/120}
+    while(step>=1/120&&!runner.done){if(ranked)rankedStep(ranked);else advanceCourse(runner,1/120,W);step-=1/120}
     if(runner.points!==old){
       scoreText.textContent=runner.points;soundEffect(635,.145,1000);
       if(runner.points>high){
@@ -966,7 +881,7 @@ function tick(now){
       }
     }
     if(on<0&&runner.on>=0&&!reduced.matches)bodies[current].poke(.6);
-    if(runner.done){stopAt=performance.now();lastJump=clock;state('over');soundEffect(235,.26,80)}
+    if(runner.done){stopAt=performance.now();lastJump=clock;state('over');soundEffect(235,.26,80);rankedComplete();}
   }
   draw(delta);
 }
@@ -991,6 +906,66 @@ function pauseAway(){if(mode==='running')state('paused')}
 window.addEventListener('blur',pauseAway);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAway()});
 new ResizeObserver(resizeGame).observe(room);
+
+const board=document.querySelector('#leaderboard'),rankStart=document.querySelector('#rankStart');
+const rankRefresh=document.querySelector('#rankRefresh'),rankMessage=document.querySelector('#rankMessage');
+const rankScores=document.querySelector('#rankScores'),rankPost=document.querySelector('#rankPost');
+const rankSubmit=document.querySelector('#rankSubmit'),rankName=document.querySelector('#rankName');
+const api=leaderboardURL.replace(/\/$/,'');
+async function apiCall(path,method='GET',body){
+ const r=await fetch(api+path,{method,credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(8000),...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+ const data=await r.json();
+ if(!r.ok)throw Error(data.error||'Leaderboard unavailable.');
+ return data;
+}
+async function loadScores(){
+ rankRefresh.disabled=true;
+ try{
+  const data=await apiCall('/leaderboard');
+  if(data.version!==VERSION||!Array.isArray(data.scores))throw Error('Leaderboard update in progress.');
+  rankScores.replaceChildren();
+  for(const row of data.scores.slice(0,10)){const item=document.createElement('li');item.textContent=row.nickname+' · '+row.score;rankScores.append(item);}
+  if(!ranked&&!pendingRank)rankMessage.textContent=data.scores.length?'':'No scores yet. Be the first to post a run.';
+ }catch{if(!ranked&&!pendingRank)rankMessage.textContent='Leaderboard unavailable. You can still play locally.';}
+ finally{rankRefresh.disabled=false;}
+}
+function rankedComplete(){
+ if(!ranked)return;
+ rankStart.disabled=false;
+ if(runner.points>0){
+  pendingRank={ticket:rankedTicket,ticks:ranked.tick,hops:ranked.hops};
+  rankPost.hidden=false;rankMessage.textContent='Ranked score: '+runner.points+'. Post it below if you want it on the public board.';
+ }else rankMessage.textContent='Score at least one point to post a ranked run.';
+}
+if(api){
+ board.hidden=false;
+ rankRefresh.onclick=loadScores;
+ rankStart.onclick=async()=>{
+  if((mode==='running'||mode==='paused')&&ranked){rankMessage.textContent='Finish your current ranked run first.';return;}
+  rankStart.disabled=true;
+  try{
+   const result=await apiCall('/runs','POST');
+   if(result.version!==VERSION||!Number.isInteger(result.seed)||typeof result.ticket!=='string')throw Error();
+   ranked=makeRanked(result.seed);rankedTicket=result.ticket;runner=ranked.runner;
+   pendingRank=null;rankPost.hidden=true;
+   rankMessage.textContent='Ranked run in progress. Your score won’t post automatically.';
+   scoreText.textContent='0';rankedHop(ranked);state('running');
+   room.scrollIntoView({block:'nearest'});
+  }catch{rankStart.disabled=false;rankMessage.textContent='Couldn’t start a ranked run. Local play is still available.';}
+ };
+ rankPost.addEventListener('submit',async e=>{
+  e.preventDefault();if(!pendingRank||rankSubmit.disabled)return;
+  rankSubmit.disabled=true;
+  try{
+   const result=await apiCall('/scores','POST',{...pendingRank,nickname:rankName.value.trim()});
+   pendingRank=null;rankPost.hidden=true;rankMessage.textContent='Posted '+result.score+' to the leaderboard.';await loadScores();
+   rankMessage.textContent='Posted '+result.score+' to the leaderboard.';
+  }catch(error){rankMessage.textContent=error.message||'Couldn’t post this score.';}
+  finally{rankSubmit.disabled=false;}
+ });
+ loadScores();
+}
+
 resizeGame();requestAnimationFrame(tick);
 
 
