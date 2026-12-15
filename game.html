@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Floppy Cat · Joe McMahon</title>
-<meta name="description" content="Play Floppy Cat. Jump across a sunny living room, land on chairs and tables, and keep your ears clear of the pendant lights.">
+<meta name="description" content="Play Floppy Cat. Hop through a cozy house, dash across the backyard, and dodge chair backs and pendant lights.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M3 27 Q3 20 7 14L8 5Q8 1 12 4L17 8Q22 7 27 8L33 4Q36 2 36 6L37 15Q42 24 40 31Q38 40 22 40Q3 40 3 27'/%3E%3Cg fill='white'%3E%3Ccircle cx='15' cy='20' r='3.7'/%3E%3Ccircle cx='29' cy='20' r='3.7'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 
@@ -55,6 +55,7 @@ h1 {font:690 clamp(2rem,4.5vw,3.9rem)/1 'Segoe UI Variable Display','Helvetica N
 #player {inset:auto;left:0;top:0;transform-origin:50% 50%}
 #banner {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.15rem;pointer-events:none}
 #banner:not(.intro) {background:#121b2d4a;backdrop-filter:blur(3px)}
+.location {position:absolute;z-index:1;top:.65rem;left:.7rem;padding:.28rem .6rem;border-radius:99px;background:#fffaf1e8;color:#614537;font-size:.75rem;font-weight:700;pointer-events:none}
 #result {font-weight:660;color:white;line-height:.99;letter-spacing:-.052em;font-size:clamp(2rem,4.1vw,3.9rem);text-shadow:0 2px 12px #12111d46}
 #result:empty {display:none}
 #play {font-weight:610;font-size:1.15rem;padding:1rem 1.85rem;display:flex;gap:.68rem;align-items:center;justify-content:center;color:white;background:var(--ink);border-radius:3rem;pointer-events:auto;box-shadow:0 6px 16px #4126102b;transition:transform .2s}
@@ -111,13 +112,14 @@ h1 {font:690 clamp(2rem,4.5vw,3.9rem)/1 'Segoe UI Variable Display','Helvetica N
   </div>
   <div id="room" tabindex="0" aria-label="Floppy Cat play area" aria-describedby="how">
     <canvas id="scene" aria-hidden="true"></canvas><canvas id="player" aria-hidden="true"></canvas>
+    <span id="location" class="location">Living room</span>
     <div id="banner" class="intro">
       <div id="result" aria-live="polite"></div>
       <button id="play"><svg viewBox="0 0 16 18" aria-hidden="true"><path fill="currentColor" d="M1 2c0-1.5 1-2 2.4-1.2l11 6.8q1.7 1.4 0 2.8l-11 6.8C2 18 1 17.5 1 16Z"/></svg><span>Play</span></button>
     </div>
   </div>
   <div class="below">
-    <p id="how" class="instructions"><strong>Tap or press Space to hop.</strong> Hop again in midair.<br>Land on seats and tables. Dodge chair backs and lamps.</p>
+    <p id="how" class="instructions"><strong>Tap or press Space to hop.</strong> Hop again in midair.<br>Hop through the house and backyard. Land on seats and tables, and dodge chair backs and lamps.</p>
     <div class="picker" role="group" aria-label="Choose a cat"></div>
   </div>
 </main>
@@ -513,6 +515,7 @@ function software(canvas){
 const H=460,floor=410;
 const room=document.getElementById('room'),scene=document.getElementById('scene'),ctx=scene.getContext('2d');
 let W=1080,unit=1;
+const roomLabel=document.getElementById('location');
 function rect(x,y,w,h,c,r=0){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function oval(x,y,w,h,c,angle=0){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,w,h,angle,0,TAU);ctx.fill()}
 function line(x,y,X,Y,w,c){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke()}
@@ -590,6 +593,94 @@ function livingRoom(travel){
   for(let x=-(travel%168)-168;x<W;x+=168){line(x,390,x-33,410,1.5,'#bf664334');line(x+68,412,x+40,441,1.5,'#bf664334');line(x+6,444,x-6,460,1.5,'#bf664334')}
   for(let x=-(travel%581);x<W+160;x+=581){oval(x,430,139,15,'#be645436');oval(x,428,135,14,'#d87557');oval(x,428,122,10,'#ffcf88');oval(x,428,109,7,'#f59669')}
 }
+const route=[
+  {id:'living',name:'Living room',length:1430},
+  {id:'kitchen',name:'Kitchen',length:1280},
+  {id:'yard',name:'Backyard',length:800},
+  {id:'bedroom',name:'Bedroom',length:1330}
+];
+const routeLength=route.reduce((length,r)=>length+r.length,0);
+function roomAt(position){
+  const lap=Math.floor(position/routeLength);
+  let start=lap*routeLength;
+  for(const room of route){
+    const end=start+room.length;
+    if(position<end)return {id:room.id,name:room.name,start,end};
+    start=end;
+  }
+  return {id:route[0].id,name:route[0].name,start,end:start+route[0].length};
+}
+function tiledFloor(travel,colors){
+  rect(0,389,W,71,colors[0]);
+  for(let i=-2;i<Math.ceil(W/80)+2;i++){
+    const x=i*80-travel%80;
+    rect(x,390,78,29,colors[(i+50)%2+1]);rect(x+39,421,78,38,colors[(i+51)%2+1]);
+  }
+}
+function kitchen(travel){
+  rect(0,0,W,H,grad(0,460,'#d7efdf','#fbf7d7'));
+  rect(0,174,W,145,'#f9eed6');
+  for(let x=-(travel*.22%36)-36;x<W;x+=36){
+    line(x,174,x,319,1,'#adbcac');
+  }
+  for(let y=174;y<=320;y+=29)line(0,y,W,y,1,'#adbcac');
+  for(let x=-(travel*.25%560)-560;x<W;x+=560){
+    windowView(x+30);
+    rect(x+285,63,219,103,'#6c9d89',11);
+    for(let i=0;i<3;i++){
+      rect(x+291+i*71,69,66,90,'#8db8a0',5);line(x+343+i*71,110,x+343+i*71,130,3,'#eee2b6');
+    }
+    rect(x+8,301,534,82,'#73a48f',8);rect(x+2,293,546,14,'#fff1c9',5);
+    for(let i=0;i<6;i++){rect(x+21+i*85,314,75,56,'#91bea8',4);line(x+45+i*85,328,x+68+i*85,328,3,'#ece6c7')}
+    oval(x+351,292,38,6,'#db8e55');oval(x+338,284,13,12,'#f2b15b');oval(x+360,281,13,13,'#d87a57');
+  }
+  tiledFloor(travel,['#ece2c6','#80a494','#fff4dc']);
+}
+function backyard(travel){
+  rect(0,0,W,H,grad(0,390,'#83cdeb','#d2f0e9','#fff3bf'));oval(W*.72,91,37,37,'#fff3a3');
+  for(let x=-(travel*.12%440)-440;x<W+140;x+=440){
+    oval(x+90,98,64,11,'#f9ffff');oval(x+85,89,25,18,'#f9ffff');oval(x+119,94,25,13,'#f9ffff');
+    oval(x+100,277,183,120,'#89bd87');oval(x+337,292,169,130,'#79af82');
+  }
+  rect(0,276,W,112,'#d4a473');rect(0,288,W,8,'#f7d29f');rect(0,352,W,7,'#f7d29f');
+  for(let x=-(travel*.33%38)-38;x<W;x+=38)rect(x,267,33,118,'#e9bd8a',6);
+  rect(0,378,W,82,grad(378,82,'#79b273','#a8cd76','#72a768'));
+  for(let x=-(travel*.55%180)-180;x<W+60;x+=180){
+    oval(x+71,426,59,12,'#d4d8aa');oval(x+84,422,41,8,'#e4e5ba');
+    for(const dx of [0,127,153]){line(x+dx,397,x+dx+3,386,2,'#437955');oval(x+dx+3,385,4,4,'#fff3ae')}
+  }
+}
+function bedroom(travel){
+  rect(0,0,W,H,grad(0,460,'#dddef0','#fce7e0'));
+  for(let x=-(travel*.18%510)-510;x<W;x+=510){
+    for(const dx of [0,42,84,126])oval(x+dx,224+(dx%3)*12,1.7,1.7,'#b4a8ca');
+    rect(x+35,102,142,116,'#f4efd9',9);rect(x+44,111,124,98,'#8c97bf',4);oval(x+127,145,17,17,'#fff2ba');oval(x+135,140,15,15,'#8c97bf');
+    for(const [dx,y] of [[63,129],[85,160],[146,165],[74,190]])oval(x+dx,y,2.5,2.5,'#fff5c9');
+    rect(x+239,242,204,137,'#8c718e',21);rect(x+229,305,237,68,'#b295b2',15);
+    rect(x+247,287,78,29,'#fff4e9',10);rect(x+329,287,76,29,'#fff4e9',10);
+    rect(x+222,325,251,50,'#a0a8d1',12);rect(x+222,330,251,9,'#c1c7e5',5);
+  }
+  rect(0,378,W,13,'#f9e6dd');rect(0,390,W,70,grad(390,70,'#b28c9b','#d8b1ae'));
+  for(let x=-(travel%386)-386;x<W+150;x+=386){oval(x,427,144,18,'#9f85b0');oval(x,425,125,12,'#c1acd1')}
+}
+const backdrops={living:livingRoom,kitchen,yard:backyard,bedroom};
+function scenery(st){
+  const origin=st.distance-st.x;
+  let position=max(0,origin);
+  // Clip neighboring scenes at their doorway so they scroll into view together.
+  while(position<origin+W){
+    const area=roomAt(position);
+    const left=position===0?0:max(0,area.start-origin);
+    const right=min(W,area.end-origin);
+    ctx.save();ctx.beginPath();ctx.rect(left,0,right-left,H);ctx.clip();
+    backdrops[area.id](st.distance-area.start);
+    ctx.restore();
+    if(right<W)rect(right-8,0,16,389,'#fff3df80',3);
+    position=area.end;
+  }
+  const name=roomAt(st.distance).name;
+  if(roomLabel.textContent!==name)roomLabel.textContent=name;
+}
 function lamp(o){
   if(!o.lamp)return;
   const x=o.x+o.w*.61,y=o.lamp;
@@ -607,7 +698,11 @@ function furniture(o){
   const {x,y,w,kind}=o,h=floor-y;
   oval(x+w/2,floor+2,w*.59,7,'#79392649');
   const leg='#7b4136',wood='#aa5e37';
-  if(kind==='chair'){
+  if(o.room==='yard'){
+    rect(x+5,y+6,w-10,h-6,'#a66e50',6);rect(x+5,y+10,w-10,h*.35,'#c2875d',5);
+    rect(x,y,w,14,'#8d6248',5);rect(x+2,y+1,w-4,8,'#e1aa79',4);
+    for(let k=0;k<3;k++)oval(x+w*(.22+k*.28),y+23,3,3,'#774e38');
+  }else if(kind==='chair'){
     for(const s of [1,-1]){
       const px=x+w/2+s*(w*.5-17);
       line(px,y+16,px+s*9,floor-4,10,leg);
@@ -661,13 +756,16 @@ function extendCourse(st,limit,random=Math.random){
   const between=([lo,hi])=>lo+(hi-lo)*random();
   while(st.next<limit+440){
     const n=st.serial++,first=n===0;
+    const area=roomAt(st.distance+st.next-st.x);
+    const outside=area.id==='yard';
     const kinds=['chair','chair','table','table','dresser'].filter(k=>k!==st.lastKind);
-    const kind=first?'chair':kinds[Math.floor(random()*kinds.length)];
+    if(area.end-(st.distance+st.next-st.x)<210){st.next+=area.end-(st.distance+st.next-st.x)+95;st.serial--;continue}
+    const kind=outside?'table':first?'chair':kinds[Math.floor(random()*kinds.length)];
     const profile=profiles[kind];
-    const y=floor-(first?62:between(profile.height));
+    const y=floor-(outside?between([56,78]):first?62:between(profile.height));
     const w=first?112:between(profile.width);
-    const lamp=first?y-204:random()<.8?y-between(profile.clearance):0;
-    st.items.push({x:st.next,y,w,kind,lamp,id:n,counted:false});
+    const lamp=outside?0:first?y-204:random()<.8?y-between(profile.clearance):0;
+    st.items.push({x:st.next,y,w,kind,lamp,id:n,room:area.id,counted:false});
     st.lastKind=kind;
     const pace=min(302,192+4*n);
     st.next+=w+pace*between([.68,1.24])+38;
@@ -763,7 +861,7 @@ function resizeGame(){
 }
 function draw(dt){
   const a=bodies[current],st=runner;
-  livingRoom(st.distance);
+  scenery(st);
   let deck=floor;
   for(const o of st.items){
     if(o.x>W+30)continue;
