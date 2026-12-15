@@ -117,7 +117,7 @@ h1 {font:690 clamp(2rem,4.5vw,3.9rem)/1 'Segoe UI Variable Display','Helvetica N
     </div>
   </div>
   <div class="below">
-    <p id="how" class="instructions"><strong>Tap or press Space to hop.</strong> Hop again in midair.<br>Land on the furniture and dodge the lamps.</p>
+    <p id="how" class="instructions"><strong>Tap or press Space to hop.</strong> Hop again in midair.<br>Land on seats and tables. Dodge chair backs and lamps.</p>
     <div class="picker" role="group" aria-label="Choose a cat"></div>
   </div>
 </main>
@@ -602,6 +602,7 @@ function lamp(o){
   rect(x-44,y-21,88,9,c,4.5);rect(x-41,y-15,82,3,'#71332d85',2);
   line(x-24,y-29,x-17,y-37,5,'#ffffff59');
 }
+function chairBack(o){return {left:o.x+o.w-27,right:o.x+o.w-5,top:o.y-72,bottom:o.y}}
 function furniture(o){
   const {x,y,w,kind}=o,h=floor-y;
   oval(x+w/2,floor+2,w*.59,7,'#79392649');
@@ -612,8 +613,9 @@ function furniture(o){
       line(px,y+16,px+s*9,floor-4,10,leg);
       line(px+1,y+16,px+s*9+1,floor-5,4,wood);
     }
-    rect(x+w-21,y-62,12,86,wood,6);rect(x+w-26,y-72,21,59,'#854639',8);
-    rect(x+w-27,y-70,18,56,'#c77c45',8);
+    const back=chairBack(o);
+    rect(back.left+6,back.top+10,12,86,wood,6);rect(back.left+1,back.top,21,59,'#854639',8);
+    rect(back.left,back.top+2,18,56,'#c77c45',8);
     rect(x+4,y+10,w-8,17,leg,7);rect(x,y,w-5,19,'#126e72',8);
     rect(x,y,w-7,12,'#40b4a5',6);rect(x+5,y+1,w-19,3,'#82e0c6',2);
   }else if(kind==='dresser'){
@@ -650,26 +652,34 @@ function makeCourse(width){
   const x=min(189,width*.234);
   return {x,y:floor,dy:0,distance:0,points:0,items:[],speed:192,next:x+min(350,width*.55),serial:0,on:0,done:false,hit:''};
 }
-function extendCourse(st,limit){
+const profiles={
+  chair:{height:[59,73],width:[103,123],clearance:[194,216]},
+  table:{height:[76,96],width:[137,174],clearance:[161,194]},
+  dresser:{height:[94,110],width:[109,132],clearance:[169,198]}
+};
+function extendCourse(st,limit,random=Math.random){
+  const between=([lo,hi])=>lo+(hi-lo)*random();
   while(st.next<limit+440){
-    const n=st.serial++,slot=n%8;
-    const kind=['chair','table','dresser','table','chair','dresser','chair','table'][slot];
-    const y=floor-[66,101,117,80,72,106,66,99][slot];
-    const w=[100,157,115,176,94,125,109,143][slot];
-    const lamp=n%5===3?0:y-[194,181,191,182,177,158,191,158][slot];
+    const n=st.serial++,first=n===0;
+    const kinds=['chair','chair','table','table','dresser'].filter(k=>k!==st.lastKind);
+    const kind=first?'chair':kinds[Math.floor(random()*kinds.length)];
+    const profile=profiles[kind];
+    const y=floor-(first?62:between(profile.height));
+    const w=first?112:between(profile.width);
+    const lamp=first?y-204:random()<.8?y-between(profile.clearance):0;
     st.items.push({x:st.next,y,w,kind,lamp,id:n,counted:false});
+    st.lastKind=kind;
     const pace=min(302,192+4*n);
-    st.next+=w+pace*(.96+.07*cos(n*5.25))+46;
+    st.next+=w+pace*between([.68,1.24])+38;
   }
 }
 function jump(st){
-  st.dy=-545;st.on=-1;
+  st.dy=st.on<0?-450:-480;st.on=-1;
 }
 function advanceCourse(st,dt,width){
   st.speed=min(302,192+st.points*4);
   const delta=st.speed*dt;
   st.distance+=delta;st.next-=delta;
-  extendCourse(st,width);
   const before=st.y;
   st.dy+=1160*dt;
   st.y+=st.dy*dt;
@@ -678,6 +688,13 @@ function advanceCourse(st,dt,width){
   const left=st.x-18,right=st.x+18;
   for(const o of st.items){
     o.x-=delta;
+    if(o.kind==='chair'){
+      const back=chairBack(o);
+      // Use the visible back, not the full seat, as a solid obstacle.
+      if(right>back.left+3&&left<back.right-2&&max(before,st.y)>back.top+4&&min(before,st.y)-44<back.bottom){
+        st.done=true;st.hit='Chair back';break;
+      }
+    }
     if(o.lamp){
       const mid=o.x+.61*o.w;
       const depth=o.lamp-(st.y-44);
@@ -695,6 +712,7 @@ function advanceCourse(st,dt,width){
   st.on=-1;
   if(st.y>=surface&&!st.done){st.y=surface;st.dy=0;st.on=platform}
   while(st.items.length&&st.items[0].x+st.items[0].w<-60)st.items.shift();
+  if(!st.done)extendCourse(st,width);
 }
 function soundEffect(hz,seconds,endHz){
   if(!audioContext||!soundOn)return;
