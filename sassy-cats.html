@@ -19,14 +19,14 @@ canvas:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{o
 .result{position:absolute;inset:0;display:grid;place-items:center;background:#47273538;padding:8px}.result[hidden]{display:none}.note{width:min(85%,350px);border:1px solid #ffffffa0;background:#fffaf3f5;text-align:center;border-radius:17px;padding:clamp(.4rem,3vw,1.25rem);box-shadow:0 10px 32px #3a203337}.note h2{font-size:clamp(1.18rem,4vw,2rem);margin:0;line-height:1.2}.note p{margin:.38em 0}.note button{margin:.2em}
 .statusbar,.lower{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:10px 0}.nums{display:flex;gap:.75rem;font-size:.88rem;color:var(--muted)}.nums b{color:var(--ink)}.chapter{font-weight:800}
 button,select{font:inherit;color:inherit;background:white;border:1px solid #dfc9ce;border-radius:999px;padding:.42em .85em;font-weight:650}button{cursor:pointer}button:hover:not(:disabled){background:var(--soft)}button:disabled{opacity:.48;cursor:default}.primary{background:#833150;color:white;border-color:#833150}.primary:hover:not(:disabled){background:#6d2641}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.lower{align-items:flex-start}.how{color:var(--muted);font-size:.9rem;margin:0;max-width:43ch}.hint{min-height:1.3em;color:var(--muted);font-size:.84rem;margin:0 0 20px}.aim{min-width:38px;text-align:center}.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.lower{align-items:flex-start}.how{color:var(--muted);font-size:.9rem;margin:0;max-width:43ch}.materials{display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin:.25rem 0 .9rem;font-size:.77rem;color:var(--muted)}.materials span{display:inline-flex;gap:.35rem;align-items:center}.swatch{width:.7rem;height:.7rem;border-radius:2px;border:1px solid #9a6558;background:#edbd86}.swatch.wood{background:#cb9371;transform:rotate(12deg)}.hint{min-height:1.3em;color:var(--muted);font-size:.84rem;margin:0 0 20px}.aim{min-width:38px;text-align:center}.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 @media(max-width:580px){header{padding:13px 0}.heading{margin-top:19px}.lede{font-size:.93rem}.statusbar{padding:8px 0}.board{border-radius:13px}button,select{min-height:40px}.note button{min-height:34px}.note p{font-size:.86rem}}
 </style>
 </head>
 <body>
 <header><a class="home" href="./#home"><span aria-hidden="true">♥</span> Blob Cats</a><a class="nav" href="game.html">Play Floppy Cat</a></header>
 <main>
-<div class="heading"><div><p class="eyebrow">A Blob Cats game</p><h1>Sassy Cats</h1><p class="lede">Topple cardboard forts. Send the wind-up mice packing.</p></div></div>
+<div class="heading"><div><p class="eyebrow">A Blob Cats game</p><h1>Sassy Cats</h1><p class="lede">Pick apart the forts. Break the supports before you run out of cats.</p></div></div>
 <div class="statusbar">
   <div class="chapter" id="chapter"></div>
   <div class="nums"><span>Cats <b id="catsLeft"></b></span><span>Mice <b id="miceLeft"></b></span><span>Stars <b id="stars"></b></span></div>
@@ -36,7 +36,7 @@ button,select{font:inherit;color:inherit;background:white;border:1px solid #dfc9
   <div class="result" id="result" hidden><div class="note" role="group" aria-labelledby="resultTitle"><h2 id="resultTitle"></h2><p id="resultText"></p><button id="next" class="primary">Next level</button><button id="retry">Retry</button></div></div>
 </div>
 <div class="lower">
-  <p class="how" id="instructions">Pull the cat back and release to launch. The dotted trail shows where it’ll go. You can also aim with the arrow keys and press Space.</p>
+  <p class="how" id="instructions">Pull the cat back and release to launch. The dotted trail shows where it’ll go. Cardboard breaks first; braced wood takes a heavier hit. You can also aim with the arrow keys and press Space.</p>
   <div class="controls" aria-label="Game controls">
     <button id="angleUp" class="aim" aria-label="Aim higher">↑</button><button id="angleDown" class="aim" aria-label="Aim lower">↓</button>
     <button id="powerDown" class="aim" aria-label="Decrease launch power">−</button><button id="powerUp" class="aim" aria-label="Increase launch power">+</button>
@@ -44,6 +44,7 @@ button,select{font:inherit;color:inherit;background:white;border:1px solid #dfc9
     <label class="sr" for="level">Level</label><select id="level"></select>
   </div>
 </div>
+<div class="materials" aria-label="Material guide"><span><i class="swatch" aria-hidden="true"></i> Cardboard: aim for the supports</span><span><i class="swatch wood" aria-hidden="true"></i> Braced wood: hit it twice or go around</span></div>
 <p class="hint" id="hint" aria-live="polite"></p>
 </main>
 <script>
@@ -51,23 +52,34 @@ button,select{font:inherit;color:inherit;background:white;border:1px solid #dfc9
 const W=1000,H=515,FLOOR=460,AX=159,AY=341,MAX_PULL=112,GRAVITY=560,SCALE=8.4,CAT_RADIUS=19,STEP=1/120;
 const {hypot,sin,cos,atan2,PI,abs,min,max}=Math;
 const clamp=(n,lo,hi)=>max(lo,min(n,hi));
-const box=(x,b,w,h,kind='card')=>({x,y:b-h/2,w,h,kind,vx:0,vy:0,broken:false});
+const box=(x,b,w,h,kind='card')=>({x,y:b-h/2,w,h,kind,vx:0,vy:0,hp:kind==='wood'?2:1,broken:false});
 const mouse=(x,b)=>({x,y:b-17,vy:0,start:b-17,alive:true});
 const C=(x,y,w=54,h=46)=>box(x,y,w,h),S=(x,y,w=60,h=54)=>box(x,y,w,h,'wood'),P=(x,y,w=115,h=14)=>box(x,y,w,h,'beam');
 const F=FLOOR;
+// Each chamber stands on two independent supports. A hit to one tower
+// shouldn't automatically wipe out targets on the other side of the yard.
+function chamber(x,b,h,width=124,wood=false){
+  const leg=wood?S:C,offset=width/2-18;
+  return [leg(x-offset,b,29,h),leg(x+offset,b,29,h),P(x,b-h,width,13)];
+}
+function stack(x,b,tiers){
+  const parts=[];
+  for(const [w,h,kind] of tiers){parts.push(box(x,b,w,h,kind));b-=h;}
+  return parts;
+}
 const levels=[
- ['First Pounce',3,[C(700,F,66,51)],[mouse(700,F-51)]],
- ['Box Office',3,[C(698,F),C(752,F),P(725,F-46,116),C(725,F-60,60,41)],[mouse(725,F-101)]],
- ['Double Trouble',4,[C(605,F,57,47),C(755,F,57,65)],[mouse(605,F-47),mouse(755,F-65)]],
- ['Mouse House',4,[C(688,F,36,65),C(798,F,36,65),P(743,F-65,150),C(743,F-79,68,47)],[mouse(743,F),mouse(743,F-126)]],
- ['The High Shelf',4,[S(738,F,76,68),C(738,F-68,66,58),P(738,F-126,125),C(601,F,55,45)],[mouse(738,F-140),mouse(601,F-45)]],
- ['Side Hustle',4,[S(686,F,44,62),C(770,F,66,40),C(858,F,70,71),P(858,F-71,95)],[mouse(770,F-40),mouse(858,F-85)]],
- ['Cardboard Condo',5,[C(721,F,38,64),C(835,F,38,64),P(778,F-64,158),C(750,F-78,50,51),C(806,F-78,50,51),P(778,F-129,134)],[mouse(778,F),mouse(750,F-143),mouse(806,F-143)]],
- ['Balcony Drama',5,[C(599,F,63,60),S(744,F,59,69),S(819,F,59,69),P(782,F-69,154),C(813,F-83,53,53)],[mouse(599,F-60),mouse(755,F-83),mouse(813,F-136)]],
- ['Going to the Attic',5,[C(662,F,44,83),C(797,F,52,83),P(731,F-83,182),C(731,F-97,68,58),P(731,F-155,104),C(886,F,57,52)],[mouse(732,F-169),mouse(886,F-52),mouse(731,F)]],
- ['No Mice Allowed',5,[S(625,F,57,67),C(625,F-67,53,42),C(750,F,51,64),C(806,F,51,64),P(778,F-64,120),C(890,F,55,53)],[mouse(625,F-109),mouse(778,F-78),mouse(890,F-53)]],
- ['The Fancy Fort',5,[S(680,F,41,87),S(835,F,41,87),P(758,F-87,202),C(720,F-101,55,51),C(792,F-101,55,51),P(756,F-152,151),C(604,F,55,46)],[mouse(756,F),mouse(756,F-166),mouse(604,F-46)]],
- ['The Big Cheese',6,[C(577,F,55,63),S(697,F,42,75),S(861,F,42,75),P(779,F-75,210),C(734,F-89,51,58),C(825,F-89,51,58),P(779,F-147,160),C(779,F-161,60,49)],[mouse(577,F-63),mouse(779,F),mouse(743,F-161),mouse(779,F-210)]]
+ ['First Pounce',3,[...chamber(658,F,64),C(658,F-77,58,42)],[mouse(658,F-119),mouse(658,F)]],
+ ['Box Office',4,[...chamber(553,F,74),...chamber(803,F,62),C(803,F-75,69,43)],[mouse(553,F-87),mouse(803,F-118),mouse(803,F)]],
+ ['Double Trouble',4,[...chamber(539,F,72),...chamber(768,F,83,132,true),...stack(768,F-96,[[67,54],[52,38]])],[mouse(539,F),mouse(768,F-188),mouse(768,F)]],
+ ['Mouse House',4,[...chamber(615,F,76,138,true),...chamber(615,F-89,67,120),C(866,F,65,72)],[mouse(615,F),mouse(615,F-89),mouse(615,F-169),mouse(866,F-72)]],
+ ['The High Shelf',5,[...chamber(543,F,71,124),...chamber(810,F,81,140,true),...chamber(810,F-94,66,111),C(810,F-173,52,58)],[mouse(543,F-84),mouse(810,F-231),mouse(810,F-94),mouse(810,F)]],
+ ['Side Hustle',4,[...stack(511,F,[[57,55,'wood'],[54,46]]),...chamber(704,F,64,125,true),...stack(885,F,[[63,61],[54,58],[52,41]])],[mouse(511,F-101),mouse(704,F),mouse(885,F-160),mouse(704,F-77)]],
+ ['Cardboard Condo',5,[...chamber(556,F,76,130),...chamber(556,F-89,63,105),...chamber(811,F,93,146,true),...chamber(811,F-106,71,111),C(811,F-190,59,42)],[mouse(556,F),mouse(556,F-89),mouse(811,F),mouse(811,F-106),mouse(811,F-232)]],
+ ['Balcony Drama',5,[...chamber(540,F,73,136,true),C(540,F-86,60,54),...chamber(826,F,83,154,true),...chamber(826,F-96,78,126),P(826,F-187,154,12)],[mouse(540,F-140),mouse(540,F),mouse(826,F),mouse(826,F-96),mouse(826,F-199)]],
+ ['Going to the Attic',5,[...chamber(541,F,68,119),...chamber(749,F,88,140,true),...chamber(749,F-101,82,112),...stack(749,F-196,[[62,47,'wood'],[49,43]]),C(908,F,56,59)],[mouse(541,F),mouse(749,F-286),mouse(749,F-101),mouse(749,F),mouse(908,F-59)]],
+ ['No Mice Allowed',5,[...chamber(512,F,86,116,true),...stack(512,F-99,[[52,52]]),...chamber(702,F,74,110,true),...chamber(882,F,90,115,true),...stack(882,F-103,[[58,55],[53,46,'wood']])],[mouse(512,F),mouse(512,F-151),mouse(702,F),mouse(882,F),mouse(882,F-204)]],
+ ['The Fancy Fort',5,[...chamber(552,F,87,146,true),...chamber(552,F-100,72,117,true),C(552,F-185,63,51),...chamber(847,F,100,154,true),...chamber(847,F-113,74,126,true),C(847,F-200,61,54)],[mouse(552,F),mouse(552,F-100),mouse(552,F-236),mouse(847,F),mouse(847,F-113),mouse(847,F-254)]],
+ ['The Big Cheese',6,[...chamber(518,F,76,114,true),...stack(518,F-89,[[60,54],[53,41,'wood']]),...chamber(709,F,81,118,true),...chamber(883,F,90,132,true),...chamber(883,F-103,79,107,true),...stack(883,F-195,[[65,49,'wood'],[48,49]])],[mouse(518,F),mouse(518,F-184),mouse(709,F),mouse(883,F),mouse(883,F-103),mouse(883,F-293)]]
 ];
 function make(index){
   const [name,shots,boxes,mice]=levels[index];
@@ -83,7 +95,7 @@ function vector(a,strength){return pull(cos(a)*strength,sin(a)*strength)}
 function shoot(g,p){
   if(g.ball||g.left<=0||!alive(g)||p.strength<16)return false;
   g.ball={x:AX,y:AY,vx:p.x*SCALE,vy:-p.y*SCALE,spin:0,skin:(g.index+g.max-g.left)%5};
-  g.left--;g.age=0;g.lull=0;return true;
+  g.left--;g.age=0;g.lull=0;g.hit=false;return true;
 }
 function burst(g,x,y,kind){
   for(let i=0;i<9;i++){const angle=i*2.399,xv=cos(angle)*(60+i*13),yv=sin(angle)*76-86;
@@ -101,14 +113,16 @@ function collideBall(g,ball,b){
   const impact=-((ball.vx-b.vx)*nx+(ball.vy-b.vy)*ny);
   ball.x+=nx*depth;ball.y+=ny*depth;
   if(impact<0)return;
-  if(b.kind!=='wood'&&impact>(b.kind==='beam'?210:255)){
-    b.broken=true;burst(g,b.x,b.y,b.kind);ball.vx*=.76;ball.vy*=.78;g.hit=true;
+  const hard=b.kind==='wood',threshold=hard?320:b.kind==='beam'?285:215;
+  if(impact>threshold&&--b.hp<=0){
+    b.broken=true;burst(g,b.x,b.y,b.kind);ball.vx*=hard?.34:.57;ball.vy*=.53;g.hit=true;
     return;
   }
-  const kick=impact*(b.kind==='wood'?.72:1.12);
-  b.vx-=nx*kick;b.vy-=ny*kick*.58;
-  ball.vx+=nx*impact*.93;ball.vy+=ny*impact*.93;
-  if(impact>150)g.hit=true;
+  const kick=impact*(hard?.46:.78);
+  b.vx-=nx*kick;b.vy-=ny*kick*.46;
+  ball.vx+=nx*impact*1.14;ball.vy+=ny*impact*1.14;
+  if(impact>145){g.hit=true;g.impact=max(g.impact||0,min(7,impact/105));}
+
 }
 function physics(g,dt){
   const liveBoxes=g.boxes.filter(b=>!b.broken);
@@ -137,7 +151,7 @@ function physics(g,dt){
   }
   for(const m of g.mice){
     if(!m.alive)continue;
-    if(ball&&hypot(ball.x-m.x,ball.y-m.y)<CAT_RADIUS+17){pop(g,m);ball.vx*=.86;ball.vy*=.89;continue;}
+    if(ball&&hypot(ball.x-m.x,ball.y-m.y)<CAT_RADIUS+17){pop(g,m);ball.vx*=.30;ball.vy*=.50;continue;}
     const before=m.y;m.vy+=GRAVITY*dt;m.y+=m.vy*dt;
     let rest=F;
     for(const b of liveBoxes)if(!b.broken&&abs(b.x-m.x)<b.w/2+11){
@@ -202,7 +216,7 @@ function drawBox(b){
   round(x,y,b.w,b.h,4,palette[0]);round(x+2,y+2,b.w-4,b.h-5,3,palette[1]);
   round(x+4,y+3,b.w-8,3,1,'#fff2d182');
   if(b.kind==='card'){round(x+b.w*.41,y+2,b.w*.18,b.h-4,1,'#fff4c383');if(b.h>=40){round(x+8,y+b.h-16,17,7,2,'#fbe5b8');stroke(x+11,y+b.h-13,x+21,y+b.h-13,'#a07564',1.2);}}
-  if(b.kind==='wood'&&b.h>26){stroke(x+8,y+8,x+b.w-8,y+b.h-8,'#996757',3);stroke(x+b.w-8,y+8,x+8,y+b.h-8,'#996757',3);}
+  if(b.kind==='wood'&&b.h>26){stroke(x+6,y+8,x+b.w-6,y+b.h-8,'#996757',3);stroke(x+b.w-6,y+8,x+6,y+b.h-8,'#996757',3);for(const e of [7,b.w-7]){dot(x+e,y+7,2.5,2.5,'#f3d6a6');dot(x+e,y+b.h-7,2.5,2.5,'#f3d6a6');}if(b.hp===1){stroke(x+4,y+b.h*.38,x+b.w*.64,y+b.h*.52,'#5f3943',3);stroke(x+b.w*.64,y+b.h*.52,x+b.w-5,y+b.h*.42,'#5f3943',3);}}
 }
 function selectedPull(){return phase==='drag'?drag.p:aim;}
 function sling(x,y){
@@ -212,6 +226,8 @@ function sling(x,y){
 }
 function paint(){
   sky();
+  ctx.save();
+  if(!reduced.matches&&game.impact)ctx.translate(sin(game.age*85)*game.impact,cos(game.age*64)*game.impact*.44);
   const p=selectedPull();
   let cx=AX,cy=AY;
   if(phase==='drag'){cx-=p.x;cy+=p.y;}
@@ -223,9 +239,14 @@ function paint(){
   for(const b of game.boxes)if(!b.broken)drawBox(b);
   for(const m of game.mice)if(m.alive)drawMouse(m);
   if(phase==='ready'||phase==='drag')drawCat(cx,cy,(game.index+game.max-game.left)%5);
-  if(game.ball)drawCat(game.ball.x,game.ball.y,game.ball.skin,reduced.matches?0:game.ball.spin);
+  if(game.ball){
+    const {x,y,skin,spin}=game.ball;
+    if(y < -18&&x>20&&x<W-20){round(x-15,8,30,24,8,'#fffaf2');path([[x,13],[x-6,24],[x+6,24]],colors[skin][1]);}
+    else drawCat(x,y,skin,reduced.matches?0:spin);
+  }
   for(let i=1;i<game.left&&i<=5;i++){ctx.save();ctx.translate(43+i*31,444);ctx.scale(.53,.53);drawCat(0,0,(game.index+game.max-game.left+i)%5);ctx.restore();}
   if(!reduced.matches)for(const p of game.debris){ctx.globalAlpha=min(1,p.life*3);round(p.x,p.y,7,5,1,p.kind==='mouse'?'#dc879c':'#d4935d');ctx.globalAlpha=1;}
+  ctx.restore();
 }
 function fit(){
   const r=canvas.getBoundingClientRect(),dpr=min(2,devicePixelRatio||1);if(!r.width||!r.height)return;
@@ -272,7 +293,7 @@ function outcome(won){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  const dt=min(.04,(now-(old||now))/1000);old=now;
+  const dt=min(.04,(now-(old||now))/1000);old=now;game.impact=max(0,(game.impact||0)-dt*32);
   if(phase!=='flying'&&phase!=='drag')return;
   if(phase==='flying'){
     acc+=dt;
@@ -280,7 +301,7 @@ function frame(now){
     if(!alive(game)){finishWait+=dt;if(finishWait>.5)outcome(true);}
     else if(!game.ball){
       if(!game.left)outcome(false);
-      else{phase='ready';$('hint').textContent=alive(game)+' still standing. Aim your next cat.';status();}
+      else{phase='ready';$('hint').textContent=alive(game)+' still standing. '+(game.hit?'Find the next weak point.':'Try a different arc or more power.');status();}
     }
     $('miceLeft').textContent=alive(game);
   }
