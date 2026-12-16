@@ -4,13 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Sassy Cats, a Blob Cats slingshot game. Topple cardboard forts and knock down the wind-up mice in 12 levels.">
-<meta name="theme-color" content="#fffdf8">
+<meta name="theme-color" content="#ffffff">
 <title>Sassy Cats · Blob Cats</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M3 27 Q3 20 7 14L8 5Q8 1 12 4L17 8Q22 7 27 8L33 4Q36 2 36 6L37 15Q42 24 40 31Q38 40 22 40Q3 40 3 27'/%3E%3Cg fill='white'%3E%3Ccircle cx='15' cy='20' r='3.7'/%3E%3Ccircle cx='29' cy='20' r='3.7'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light;--ink:#2c2430;--muted:#6b5868;--paper:#fffdf8;--accent:#893758;--line:#ebdfdc;--soft:#fce9ec}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{width:min(96% - 16px,1060px);margin:auto}
-:root{--edge:clamp(1.4rem,4.15vw,5.65rem);--header:clamp(5.1rem,11.6svh,7rem)}
+
+:root{
+  --ink:#151517;
+  --secondary:#5d5d64;
+  --edge:clamp(1.4rem,4.15vw,5.65rem);
+  --header:clamp(5.1rem,11.6svh,7rem);
+  font-family:"Segoe UI Variable Text","Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);background:white;color-scheme:light;
+  -webkit-font-smoothing:antialiased;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,ul {margin:0}
+a {color:inherit;text-decoration:none}
+button {font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+a,button {-webkit-tap-highlight-color:transparent}
+:focus-visible {outline:2px solid #225dd0;outline-offset:6px;border-radius:5px}
+[hidden] {display:none!important}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mast {height:var(--header);padding:0 var(--edge);display:flex;align-items:center;justify-content:space-between;position:relative;z-index:5;pointer-events:none}
 .mast a {pointer-events:auto}
 .mark {display:grid;place-items:center;height:44px;width:44px;margin-left:-4px}
@@ -20,21 +36,46 @@ nav {display:flex;gap:clamp(1.5rem,3.1vw,3.35rem);align-items:center;font-size:1
 nav a {position:relative;display:grid;align-items:center;min-height:44px}
 nav a::after {content:"";position:absolute;bottom:6px;height:1.5px;left:0;right:0;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .22s}
 nav a[aria-current]::after, nav a:hover::after {transform:scaleX(1)}
-.mast{background:white;font-family:'Segoe UI Variable Text','Helvetica Neue',Arial,sans-serif;color:#15151a}.mast a{color:inherit;text-decoration:none}.mast a:focus-visible{outline:2px solid #225dd0;outline-offset:5px}
-@media(max-width:740px){.mast{height:4.8rem}.mark svg{width:33px}.mark{width:36px}}
-@media(max-height:510px) and (orientation:landscape){.mast{height:3.7rem}}
+
+
+
+
+.game {width:min(91.7%,75rem);margin:clamp(1rem,3.5vh,4rem) auto 3rem}
+.line,.scores,.controls,.below {display:flex;align-items:center}
+.line,.below {justify-content:space-between;gap:1rem}
+.line {margin:0 0 1.55rem}
+h1 {font:690 clamp(2rem,4.5vw,3.9rem)/1 'Segoe UI Variable Display','Helvetica Neue',Arial,sans-serif;letter-spacing:-.065em}
+.scores {gap:1.1rem;font-size:1rem;color:#5b5b62;font-weight:500;flex-wrap:wrap}
+.scores b {display:inline-block;color:#121214;font-size:1.4rem;margin-left:.3rem;font-variant-numeric:tabular-nums}
+.board {position:relative;overflow:hidden;border-radius:1.3rem;background:#fbe8cb;isolation:isolate}
+canvas {display:block;width:100%;aspect-ratio:1000/515;touch-action:none;cursor:grab}
+canvas:active {cursor:grabbing}
+canvas:focus-visible {outline:2px solid #225dd0;outline-offset:-4px}
+.location {position:absolute;z-index:1;top:.65rem;left:.7rem;max-width:calc(100% - 1.4rem);padding:.28rem .6rem;border-radius:99px;background:#fffaf1e8;color:#614537;font-size:.75rem;font-weight:700;pointer-events:none}
+.result {position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#121b2d4a;backdrop-filter:blur(3px);padding:8px}
+.note {width:min(90%,350px);background:white;text-align:center;border-radius:1.3rem;padding:clamp(.5rem,2vw,1.25rem);box-shadow:0 6px 16px #12111d25}
+.note h2 {font-size:clamp(1.15rem,4vw,2rem);line-height:1.1;letter-spacing:-.04em}
+.note p {margin:.38rem 0;color:var(--secondary)}
+.note button {margin:.2rem}
+.below {margin-top:1.2rem;align-items:flex-start}
+.instructions {font-size:1rem;letter-spacing:-.012em;line-height:1.6;color:#56565f;max-width:47ch}
+.instructions strong {font-weight:600;color:#161617}
+.controls {gap:.53rem;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;max-width:57%}
+.controls button,.controls select,.note button {line-height:1.2;font-family:inherit;font-size:.92rem;font-weight:600;color:inherit;min-height:44px;border:1px solid #dedee2;border-radius:999px;padding:.55rem .9rem;background:white}
+.controls .aim {width:44px;padding:0;font-size:1.08rem}
+.controls button:hover:not(:disabled),.note button:hover:not(:disabled) {background:#f3f4f6}
+.controls .primary,.note .primary {color:white;background:var(--ink);border-color:var(--ink)}
+.controls .primary:hover:not(:disabled),.note .primary:hover:not(:disabled) {background:#353538}
+button:disabled {opacity:.48;cursor:default}
+.materials {display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin:.65rem 0;font-size:.8rem;color:var(--secondary)}
+.materials span {display:inline-flex;gap:.35rem;align-items:center}
+.swatch {width:.7rem;height:.7rem;border-radius:2px;border:1px solid #9a6558;background:#edbd86}
+.swatch.wood {background:#cb9371;transform:rotate(12deg)}
+.hint {min-height:1.3em;color:var(--secondary);font-size:.84rem}
+@media(max-width:800px){.below{flex-direction:column;gap:.75rem}.controls{max-width:100%;justify-content:flex-start}}
+@media(max-width:740px){.mast{height:4.8rem}.mark svg{width:33px}.mark{width:36px}.game{width:93%;margin:1.35rem auto 2rem}.line{display:grid;grid-template-columns:1fr;gap:.7rem;margin-bottom:1rem}h1{font-size:clamp(1.95rem,7.8vw,2.85rem)}.scores{font-size:.9rem;gap:.8rem}.scores b{font-size:1.1rem}.board{border-radius:1rem}.below{margin-top:1rem}.instructions{font-size:.94rem}.note p{font-size:.86rem}.note button{min-height:36px}}
+@media(max-height:510px) and (orientation:landscape){.mast{height:3.7rem}.game{margin:.35rem auto;max-width:min(67rem,150svh)}.line{display:flex;margin-bottom:.6rem}h1{font-size:1.7rem}}
 @media(max-width:740px){nav{gap:clamp(.57rem,3vw,1.4rem);font-size:clamp(.825rem,3.55vw,1rem)}}@media(max-width:385px){:root{--edge:3.75vw}nav{gap:2.6vw}.mast .mark,.mast .mark svg{width:30px}}@media(max-width:342px){nav{gap:2.4vw;font-size:.80rem}.mast .mark,.mast .mark svg{width:26px}}
-a{color:inherit;text-decoration-thickness:.08em;text-underline-offset:.24em}a:hover{color:var(--accent)}.home{font-weight:800;text-decoration:none}.home span{color:var(--accent)}.nav{font-size:.9rem}
-.heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 12px}.eyebrow{margin:0;color:var(--accent);font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-h1{margin:.08em 0;font-size:clamp(2.5rem,7vw,5rem);letter-spacing:-.085em;line-height:.97}p{margin:.4em 0}.lede{color:var(--muted)}
-.board{position:relative;border:1px solid #ead6d4;overflow:hidden;border-radius:20px;background:#efe0e1}
-canvas{display:block;width:100%;aspect-ratio:1000/515;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
-canvas:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #8f3062;outline-offset:-3px}
-.result{position:absolute;inset:0;display:grid;place-items:center;background:#47273538;padding:8px}.result[hidden]{display:none}.note{width:min(85%,350px);border:1px solid #ffffffa0;background:#fffaf3f5;text-align:center;border-radius:17px;padding:clamp(.4rem,3vw,1.25rem);box-shadow:0 10px 32px #3a203337}.note h2{font-size:clamp(1.18rem,4vw,2rem);margin:0;line-height:1.2}.note p{margin:.38em 0}.note button{margin:.2em}
-.statusbar,.lower{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:10px 0}.nums{display:flex;gap:.75rem;font-size:.88rem;color:var(--muted)}.nums b{color:var(--ink)}.chapter{font-weight:800}
-button,select{font:inherit;color:inherit;background:white;border:1px solid #dfc9ce;border-radius:999px;padding:.42em .85em;font-weight:650}button{cursor:pointer}button:hover:not(:disabled){background:var(--soft)}button:disabled{opacity:.48;cursor:default}.primary{background:#833150;color:white;border-color:#833150}.primary:hover:not(:disabled){background:#6d2641}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.lower{align-items:flex-start}.how{color:var(--muted);font-size:.9rem;margin:0;max-width:43ch}.materials{display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin:.25rem 0 .9rem;font-size:.77rem;color:var(--muted)}.materials span{display:inline-flex;gap:.35rem;align-items:center}.swatch{width:.7rem;height:.7rem;border-radius:2px;border:1px solid #9a6558;background:#edbd86}.swatch.wood{background:#cb9371;transform:rotate(12deg)}.hint{min-height:1.3em;color:var(--muted);font-size:.84rem;margin:0 0 20px}.aim{min-width:38px;text-align:center}.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
-@media(max-width:580px){.heading{margin-top:19px}.lede{font-size:.93rem}.statusbar{padding:8px 0}.board{border-radius:13px}button,select{min-height:40px}.note button{min-height:34px}.note p{font-size:.86rem}}
 </style>
 </head>
 <body>
@@ -51,18 +92,18 @@ button,select{font:inherit;color:inherit;background:white;border:1px solid #dfc9
     <a href="game.html">Game</a><a href="sassy-cats.html" aria-current="page">Sassy Cats</a><a href="chat.html">Chat</a>
   </nav>
 </header>
-<main>
-<div class="heading"><div><p class="eyebrow">A Blob Cats game</p><h1>Sassy Cats</h1><p class="lede">Pick apart the forts. Break the supports before you run out of cats.</p></div></div>
-<div class="statusbar">
-  <div class="chapter" id="chapter"></div>
-  <div class="nums"><span>Cats <b id="catsLeft"></b></span><span>Mice <b id="miceLeft"></b></span><span>Stars <b id="stars"></b></span></div>
+<main class="game">
+<div class="line">
+  <h1>Sassy Cats</h1>
+  <div class="scores"><span>Cats <b id="catsLeft"></b></span><span>Mice <b id="miceLeft"></b></span><span>Stars <b id="stars"></b></span></div>
 </div>
 <div class="board">
+  <span class="location" id="chapter"></span>
   <canvas id="yard" tabindex="0" aria-label="Sassy Cats slingshot playfield" aria-describedby="instructions">Use the aim controls and Launch button below.</canvas>
   <div class="result" id="result" hidden><div class="note" role="group" aria-labelledby="resultTitle"><h2 id="resultTitle"></h2><p id="resultText"></p><button id="next" class="primary">Next level</button><button id="retry">Retry</button></div></div>
 </div>
-<div class="lower">
-  <p class="how" id="instructions">Pull the cat back and release to launch. The dotted trail shows where it’ll go. Cardboard breaks first; braced wood takes a heavier hit. You can also aim with the arrow keys and press Space.</p>
+<div class="below">
+  <p class="instructions" id="instructions"><strong>Pull the cat back and release to launch.</strong> The dotted trail shows where it’ll go. Cardboard breaks first; braced wood takes a heavier hit. You can also aim with the arrow keys and press Space.</p>
   <div class="controls" aria-label="Game controls">
     <button id="angleUp" class="aim" aria-label="Aim higher">↑</button><button id="angleDown" class="aim" aria-label="Aim lower">↓</button>
     <button id="powerDown" class="aim" aria-label="Decrease launch power">−</button><button id="powerUp" class="aim" aria-label="Increase launch power">+</button>
