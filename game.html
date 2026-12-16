@@ -897,6 +897,7 @@ sound.addEventListener('click',()=>{
   room.focus({preventScroll:true});
 });
 window.addEventListener('keydown',e=>{
+  if(e.target.closest?.('input,textarea,select')||e.target.isContentEditable)return;
   if(e.code==='KeyP'||e.key==='Escape'&&(mode==='running'||mode==='paused')){if(!e.repeat)togglePause();return}
   if((e.code==='Space'||e.key==='ArrowUp')&&!e.target.closest('button,a')){
     e.preventDefault();if(!e.repeat)hop();
