@@ -566,30 +566,25 @@ function software(canvas){
 }
 
 
-// Layout positions are percentages of the available composition. Size is relative
-// to the shorter edge so an ultrawide display keeps the cats near the title.
-const desktop=[
-  [21,27, .149], [64.6,23.5,.151], [83.6,33.5,.118],
-  [41.7,20.8,.113], [23,73.6,.161], [41.2,78.8,.103],
-  [85.3,61.6,.16], [62.4,75.4,.143], [12.7,50.8,.132], [87,78,.129]
-];
-const portrait=[
-  [18,24,.202], [73,27,.227], [40,33,.153],
-  [47,17,.163], [17.2,67,.214], [39,79,.155],
-  [84,75,.188], [59,68,.197], [87,39,.143], [18,82,.176]
-];
+// Clockwise slots around the headline. Reset returns every cat to its place.
+const ring=[3,1,2,6,9,7,5,4,8,0];
+const desktop=[.149,.151,.118,.113,.161,.103,.16,.143,.132,.129];
+const portrait=[.202,.214,.153,.163,.202,.155,.188,.19,.143,.176];
 const world={w:0,h:0,top:0,bottom:0,quiet:false,letters:[],words:[],bodies:[]};
 const velocityLimit=()=>clamp(max(world.w,world.h)*1.85,1100,2800);
 function layoutFor(id,w,h,top,bottom){
   const ratio=w/h, narrow=ratio<.91 || w<=700 && ratio<1.12;
-  const [x,y,scale]=(narrow?portrait:desktop)[id];
+  const sizes=narrow?portrait:desktop;
   const spread=narrow?w:min(w,h*1.96);
-  const unit=narrow?min(w,h*.65):min(h,w*.727);
-  const height=scale*unit;
-  const radius=max(height,height*cats[id][1]*2/cats[id][2])*.506;
-  const cx=w*.5+(x/100-.5)*spread;
-  const cy=clamp(h*y/100,top+radius,bottom-radius);
-  return {x:cx,y:cy,height,r:radius};
+  const unit=narrow?min(w,h*.65):min(h,w*.727)*(h<420?.92:1);
+  const radiusFor=(i,height)=>max(height,height*cats[i][1]*2/cats[i][2])*.506;
+  const height=sizes[id]*unit;
+  const radius=radiusFor(id,height);
+  const largest=max(...sizes.map((scale,i)=>radiusFor(i,scale*unit)));
+  const angle=-PI/2+ring.indexOf(id)*TAU/ring.length;
+  const center=h*.495;
+  const ry=max(0,min(h*.304,center-top-largest-5,bottom-center-largest-5));
+  return {x:w*.5+cos(angle)*spread*.374,y:center+sin(angle)*ry,height,r:radius};
 }
 function limitVelocity(a){
   const rate=min(1,velocityLimit()/(hypot(a.vx,a.vy)||1));
