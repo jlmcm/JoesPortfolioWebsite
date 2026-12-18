@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Blob Cats by Joe McMahon. Playful software projects and ten draggable 3D cats.">
+<meta name="description" content="Blob Cats by Joe McMahon. Playful software projects and eleven draggable 3D cats.">
 <meta name="author" content="Joe McMahon">
 <title>Blob Cats · Joes Fat Stacks</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M3 27 Q3 20 7 14L8 5Q8 1 12 4L17 8Q22 7 27 8L33 4Q36 2 36 6L37 15Q42 24 40 31Q38 40 22 40Q3 40 3 27'/%3E%3Cg fill='white'%3E%3Ccircle cx='15' cy='20' r='3.7'/%3E%3Ccircle cx='29' cy='20' r='3.7'/%3E%3C/g%3E%3C/svg%3E">
@@ -153,7 +153,7 @@ h1 span,.subtitle span {display:inline-block;position:relative}
     <h2 tabindex="-1">Projects</h2>
     <article>
       <h3><a href="#home">Blob Cats</a></h3>
-      <p>Ten little 3D cats with different expressions. Each cat is drawn in the browser. Drag one by an ear, toss it across the page, or bump it into the Blob Cats letters.</p>
+      <p>Eleven little 3D cats with different expressions. Each cat is drawn in the browser. Drag one by an ear, toss it across the page, or bump it into the Blob Cats letters.</p>
       <p class="tools">JavaScript, WebGL, and Canvas</p>
     </article>
     <article>
@@ -183,10 +183,11 @@ const cats=[
   ['Blue',191,473,0x1b51ad,-1,.681,.526,.277,'side glance'],
   ['Sunny',197,442,0xffd410,1,.76,.566,.235,'starry eyes'],
   ['Smudge',212,419,0x414146,1,.70,.541,.223,'gray tabby'],
-  ['Pistachio',208,392,0x76dca8,-1,.755,.594,.255,'bright eyes and rosy cheeks']
+  ['Pistachio',208,392,0x76dca8,-1,.755,.594,.255,'bright eyes and rosy cheeks'],
+  ['Fig',198,361,0x9866ed,1,.771,.617,.274,'wink and lavender bib']
 ];
 function shape(i){
-  const [name,R,H,hex,side,shoulder,ear,notch]=cats[i],color=rgb(hex),tabby=i===8,black=i===0,pistachio=i===9;
+  const [name,R,H,hex,side,shoulder,ear,notch]=cats[i],color=rgb(hex),tabby=i===8,black=i===0,pistachio=i===9,fig=i===10;
   const points=[],paint=[],index=[],band=[],blinks=[],gaze=[];
   let tag=0,blink=0,iris=0;
   // Sample the surface and its local normal before baking soft lighting for each vertex.
@@ -227,7 +228,7 @@ function shape(i){
     for(let k=1;k<=count;k++)rings.push(cubic(controls,k/count));
   }
   const upper=i===3?.764:i===6?.738:i===5?.771:.745;
-  const waist=[.33,.373,.323,.357,.368,.312,.289,.335,.345,.364][i];
+  const waist=[.33,.373,.323,.357,.368,.312,.289,.335,.345,.364,.376][i];
   arc([.59,0,0],[1,.048,.048],[1,waist,waist],16);
   if([5,6,8].includes(i)){
     const m=i===5?.842:i===6?.832:.827;
@@ -250,6 +251,13 @@ function shape(i){
     return .83*sqrt(max(0,r*r-x*x));
   }
   function markings(x,y,z){
+    if(fig){
+      const face=smooth(31,111,z);
+      const bib=hypot(x/112,(y-55)/75);
+      const nose=hypot(x/15,(y-211)/9);
+      const fur=dye(color,[207,180,255],.9*face*(1-smooth(.7,1.05,bib)));
+      return dye(fur,[255,205,183],face*(1-smooth(.5,1.27,nose)));
+    }
     if(pistachio){
       const face=smooth(55,121,z);
       const cheek=hypot((abs(x)-91)/29,(y-204)/16);
@@ -276,7 +284,7 @@ function shape(i){
   const tailPoint=q=>cubic(tailPath,q);
   const occluders=Array.from({length:12},(_,j)=>tailPoint(j/11));
   const sockets=[[[85,279,48,49]],[],[[68,309,47,47]],[],[[86,277,47,49]],
-    [[75,307,43,43]],[[71,326,42,30]],[[87,289,49,50]],[[79,282,45,45]],[[72,272,38,43]]][i];
+    [[75,307,43,43]],[[71,326,42,30]],[[87,289,49,50]],[[79,282,45,45]],[[72,272,38,43]],[[63,251,42,45]]][i];
   lattice(tabby?192:88,base.length-1,(u,v)=>{
     const a=TAU*(u-.5),[r,out,mid]=base[Math.round(v*(base.length-1))];
     const h=mix(mid,out,pow(abs(sin(a)),9));
@@ -371,6 +379,9 @@ function shape(i){
       case 8:eye(s*79,283-s*2,44.5,45,s*66,296-s*2,23.4,23,'tabby',-.16*s);break;
       case 9:eye(s*72,271,37,42,s*68,273,22,28,'pistachio',-.08*s);
         stroke(s*10,212,10,-5,0,2.8);break;
+      case 10:if(s<0)stroke(-65,251,28,17,1,7.2);
+        else eye(63,251,42,46,58,253,24,29,'pistachio',-.08);
+        stroke(s*9,191,9,-4,0,2.8);break;
     }
   }
   const verts=Float32Array.from(points),colors=Float32Array.from(paint);
@@ -567,9 +578,9 @@ function software(canvas){
 
 
 // Clockwise slots around the headline. Reset returns every cat to its place.
-const ring=[3,1,2,6,9,7,5,4,8,0];
-const desktop=[.149,.151,.118,.113,.161,.103,.16,.143,.132,.129];
-const portrait=[.202,.214,.153,.163,.202,.155,.188,.19,.143,.176];
+const ring=[3,1,2,6,9,7,5,10,4,8,0];
+const desktop=[.149,.151,.118,.113,.161,.103,.16,.143,.132,.129,.062];
+const portrait=[.202,.214,.153,.163,.202,.155,.188,.19,.143,.176,.095];
 const world={w:0,h:0,top:0,bottom:0,quiet:false,letters:[],words:[],bodies:[]};
 const velocityLimit=()=>clamp(max(world.w,world.h)*1.85,1100,2800);
 function layoutFor(id,w,h,top,bottom){
@@ -724,7 +735,7 @@ function launch(){
   const nav=[...document.querySelectorAll('.mast a')];
   const pages=[...document.querySelectorAll('main>section')];
   const actors=world.bodies=cats.map((c,id)=>actor(id));
-  const colors=['Black','Pink','White','Honey yellow','Orange','Brown','Blue','Yellow','Gray','Mint green'];
+  const colors=['Black','Pink','White','Honey yellow','Orange','Brown','Blue','Yellow','Gray','Mint green','Lavender purple'];
   const title=document.querySelector('h1'),sub=document.querySelector('.subtitle');
   const titleText=title.textContent;
   let engine,ratio=1,last=0,raf=0,lastPose=-2,grab=null,returning=0,dirty=true;
